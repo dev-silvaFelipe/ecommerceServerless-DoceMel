@@ -1,0 +1,240 @@
+# Doce Mel — E-Commerce Serverless na AWS
+
+Loja virtual headless da sorveteria artesanal **Doce Mel**, evoluída para uma arquitetura **Serverless orientada a eventos na AWS**, utilizando infraestrutura como código com **AWS CDK (TypeScript)**, frontend estático em **HTML, CSS e JavaScript puro**, **autenticação personalizada com AWS Amplify Auth v6 + Amazon Cognito**, e **quadro de pedidos protegido pelo grupo `STORE_STAFF`**.
+
+## Entrega do desafio
+
+- **Loja publicada:** [https://d21cxgfoy5dj1f.cloudfront.net](https://d21cxgfoy5dj1f.cloudfront.net)
+- **Repositório GitHub:** [dev-silvaFelipe/ecommerceServerless-DoceMel](https://github.com/dev-silvaFelipe/ecommerceServerless-DoceMel)
+
+---
+
+## 1. Descrição do Projeto
+
+- **Catálogo público** armazenado no Amazon DynamoDB (`GET /api/products`).
+- **Autenticação personalizada na própria loja** via modal integrado utilizando **AWS Amplify Auth v6** diretamente contra o **Amazon Cognito User Pool** (fluxo SRP, sem redirecionamento para Hosted UI).
+- **Perfis de acesso:** clientes autenticados sem grupo administrativo e funcionários no grupo Cognito `STORE_STAFF`, com validação rigorosa no backend.
+- **Carrinho persistente** por usuário autenticado no DynamoDB (`CartsTable`).
+- **Checkout transacional e idempotente** com recálculo de preços no backend em centavos inteiros, código curto diário de 4 dígitos e captura autoritativa de dados do cliente.
+- **Quadro Kanban da sorveteria** ([painel-loja.html](e-commerce-Sorveteria/painel-loja.html)) com etapas Recebido, Fazendo e Feito, movimentação por arraste ou botões, pedidos retirados/cancelados em arquivo e atualização automática a cada 15 segundos.
+- **Processamento assíncrono orientado a eventos** usando Transactional Outbox + DynamoDB Streams + Amazon EventBridge + Amazon SQS + DLQs.
+
+---
+
+## 2. Tecnologias Utilizadas
+
+- **Frontend:** HTML5, CSS3, JavaScript (ES6+ sem frameworks) + bundle estático do `aws-amplify` v6 gerado via `esbuild` (`e-commerce-Sorveteria/js/auth-bundle.js`).
+- **Infraestrutura como Código:** AWS CDK v2 (TypeScript).
+- **Computação:** AWS Lambda (Node.js 24, 256 MB, bundling via `esbuild` com AWS SDK v3).
+- **API & Borda:** Amazon API Gateway (HTTP API v2), Amazon CloudFront (HTTPS + OAC), Amazon S3 (bucket privado).
+- **Banco de Dados:** Amazon DynamoDB (On-Demand + GSIs `UserOrdersIndex` e `StoreOrdersIndex` + Streams + TTL).
+- **Autenticação:** Amazon Cognito User Pool (fluxo `ALLOW_USER_SRP_AUTH` sem Client Secret, grupo `STORE_STAFF` e `HttpJwtAuthorizer`).
+- **Eventos e Mensageria:** Amazon EventBridge (`CommerceEventBus`), Amazon SQS (`OrderProcessingQueue` e DLQs).
+- **Monitoramento:** Amazon CloudWatch Logs e CloudWatch Alarms.
+- **Testes:** `node:test` (backend) e Jest + `aws-cdk-lib/assertions` (infraestrutura).
+
+---
+
+## 3. Arquitetura
+
+O diagrama de arquitetura está disponível em [PDF para entrega](docs/architecture/architecture.pdf) e em [fonte Mermaid editável](docs/architecture/architecture.mmd).
+
+### Fluxo Síncrono
+1. O cliente ou funcionário acessa `https://<cloudfront-domain>` e recebe os arquivos estáticos do **Amazon S3 privado** protegido por **Origin Access Control (OAC)**.
+2. A autenticação acontece no modal da própria loja via **AWS Amplify Auth v6** diretamente contra o **Cognito User Pool** usando SRP.
+3. Chamadas para `/api/*` passam pelo **CloudFront** com cache desabilitado (`CachingDisabled`) e encaminhamento do cabeçalho `Authorization: Bearer <ACCESS_TOKEN>` até o **API Gateway HTTP API**.
+4. O `HttpJwtAuthorizer` valida assinatura JWT, emissor e Client ID; as Lambdas validam adicionalmente `token_use === "access"`, `iss`, `client_id`, `sub` e `cognito:groups` (rejeitando ID Tokens).
+
+### Fluxo Assíncrono (Orientado a Eventos)
+1. Ao finalizar a compra (`POST /api/checkout`), o pedido (`storeId: "DOCE_MEL"`, `status: "PENDING"`), a chave de idempotência, o evento `OrderCreated` (tabela `Outbox`) e a remoção dos itens do carrinho são gravados atomicamente com `TransactWriteItems`.
+2. O **DynamoDB Stream** da tabela `Outbox` aciona a Lambda `PublishOrderEvent`, que publica `OrderCreated` no barramento `CommerceEventBus` do **EventBridge**.
+3. A regra `OrderCreatedToProcessingQueue` encaminha o evento para `OrderProcessingQueue` no **SQS**.
+4. A Lambda `ProcessOrder` consome a fila com `ReportBatchItemFailures`, transiciona o pedido de forma idempotente (`PENDING` → `PROCESSING` → `RECEIVED`) e registra `processedAt` e `statusHistory`.
+5. Quando o funcionário atualiza o status no painel (`PATCH /api/admin/orders/{orderId}/status`), a Lambda `AdminUpdateOrderStatus` atualiza o pedido e grava um evento `OrderStatusUpdated` na tabela `Outbox` na mesma transação atômica, publicando no `CommerceEventBus` para auditoria no CloudWatch (`/aws/events/doce-mel-order-status`).
+
+---
+
+## 4. Login Personalizado e Amplify Auth v6
+
+### Como funciona
+- Ao clicar em **Entrar** no cabeçalho (ou ao tentar adicionar itens ao carrinho sem sessão), abre-se um modal centralizado sobre a página com fundo escurecido/desfocado e identidade visual Doce Mel.
+- O modal permite alternar sem sair da página entre:
+  - **Entrar** (`signIn()` via SRP)
+  - **Criar conta** (`signUp()` — cadastro público cria sempre cliente comum, sem seleção de grupo)
+  - **Confirmar cadastro** (`confirmSignUp()` e `resendSignUpCode()`)
+  - **Esqueci minha senha** (`resetPassword()` e `confirmResetPassword()`)
+- A sessão é gerenciada integralmente pelo Amplify (`fetchAuthSession()`, `getCurrentUser()`, `fetchUserAttributes()`, `signOut()`), sem armazenar senhas ou tokens manualmente em `localStorage`/`sessionStorage`.
+- As requisições privadas enviam exclusivamente o **Access Token**: `Authorization: Bearer <ACCESS_TOKEN>`.
+
+### Como configurar e empacotar o Amplify Auth
+1. Após implantar a infraestrutura autorizada, sincronize os identificadores públicos do Cognito a partir dos Outputs do CloudFormation:
+   ```powershell
+   npm run sync:auth-config -- --stack InfraStack --region us-east-1
+   ```
+   O comando acima apenas mostra a configuração. Para gravar `e-commerce-Sorveteria/js/auth-config.js`, acrescente `--write`. Também aceita `--profile PERFIL`. *(Nunca utilizar Client Secret no navegador.)*
+2. Para gerar/atualizar o bundle estático do Amplify Auth v6 (`e-commerce-Sorveteria/js/auth-bundle.js`) com `esbuild`:
+   ```bash
+   npm install
+   npm run build:frontend
+   ```
+   A pasta `node_modules` permanece fora de `e-commerce-Sorveteria/` e também é ignorada pelo `BucketDeployment` no CDK.
+
+---
+
+## 5. Perfis de Usuário e Provisionamento Administrativo (`STORE_STAFF`)
+
+- **Cliente:** qualquer usuário autenticado que não pertença ao grupo administrativo; o cadastro público não concede grupos Cognito.
+- **`STORE_STAFF`:** grupo do Cognito User Pool criado via CDK (`StoreStaffGroup`). Qualquer usuário autenticado que pertença ao grupo pode acessar o painel e as rotas `/api/admin/*`; o backend valida o grupo em cada requisição.
+
+### Como criar a conta inicial de funcionário (sem senhas hardcoded)
+Utilize o script administrativo [backend/seed/provision-staff.js](backend/seed/provision-staff.js), que executa `AdminCreateUser` e `AdminAddUserToGroup` usando suas credenciais AWS locais (IAM com permissão `cognito-idp:AdminCreateUser` e `cognito-idp:AdminAddUserToGroup` no User Pool):
+
+```powershell
+# PowerShell (Windows)
+$env:USER_POOL_ID = "<CognitoUserPoolId>"
+$env:STAFF_EMAIL = "frfs2@discente.ifpe.edu.br"
+$env:STAFF_NAME = "Equipe Doce Mel"
+cd backend
+node seed/provision-staff.js
+```
+
+```bash
+# Bash (Linux/macOS)
+USER_POOL_ID="<CognitoUserPoolId>" STAFF_EMAIL="frfs2@discente.ifpe.edu.br" STAFF_NAME="Equipe Doce Mel" node backend/seed/provision-staff.js
+```
+
+- O Cognito enviará uma senha temporária aleatória por e-mail; no primeiro login, o funcionário definirá sua própria senha.
+- **Nunca** armazene senhas, chaves AWS ou tokens em arquivos do repositório ou no `README.md`.
+
+### Como adicionar um usuário existente ao grupo `STORE_STAFF`
+Via script (`provision-staff.js` trata `UsernameExistsException` e vincula o usuário ao grupo) ou diretamente pela AWS CLI:
+
+```bash
+aws cognito-idp admin-add-user-to-group \
+  --user-pool-id "<CognitoUserPoolId>" \
+  --username "usuario@suasorveteria.com" \
+  --group-name "STORE_STAFF"
+```
+
+---
+
+## 6. Painel Administrativo e Autorização
+
+### Como acessar
+- O item **Entrar** aparece no cabeçalho com estilo de badge. Após autenticar com qualquer conta membro de `STORE_STAFF`, a aplicação abre `painel-loja.html`; o cabeçalho não oferece um link administrativo.
+- Ao acessar `painel-loja.html`:
+  - Usuários não autenticados veem a tela solicitando login.
+  - Usuários sem o grupo `STORE_STAFF` recebem aviso de permissão insuficiente e voltam para `index.html`.
+  - O backend valida a associação ao grupo em todas as rotas `/api/admin/*`.
+
+### Como funciona a autorização no Backend
+1. O **API Gateway HTTP API** valida assinatura JWT, emissor e `client_id` via `DoceMelJwtAuthorizer` (sem exigir o antigo escopo OAuth2 `doce-mel-api/access`, garantindo compatibilidade nativa com SRP).
+2. O utilitário `getAuthContext` / `requireStaffAuth` em [backend/shared/http.js](backend/shared/http.js) verifica:
+   - `claims.token_use === "access"` (**rejeita ID Tokens** com `401`).
+   - `claims.iss === COGNITO_ISSUER` e `claims.client_id === COGNITO_CLIENT_ID` (`401` se divergentes).
+   - `claims.sub` válido (`401` se ausente).
+   - Presença de `STORE_STAFF` em `claims["cognito:groups"]` nas rotas administrativas (**retorna `403`** para usuários sem o grupo).
+3. O `storeId` (`"DOCE_MEL"`) é definido exclusivamente pelo backend; qualquer `storeId` enviado pelo navegador é ignorado.
+
+---
+
+## 7. Rotas da API
+
+Todas as rotas são consumidas via CloudFront em `/api/*`.
+
+| Método | Rota | Autenticação / Perfil | Lambda | Descrição |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/products` | Pública | `GetProductsFunction` | Lista todos os produtos do catálogo. |
+| `GET` | `/api/me` | Access Token JWT | `GetMeFunction` | Retorna `id`, `groups` e `isStaff` do usuário autenticado. |
+| `GET` | `/api/cart` | Access Token JWT | `GetCartFunction` | Lista itens do carrinho do usuário (`Query` + paginação). |
+| `POST` | `/api/cart/items` | Access Token JWT | `AddCartItemFunction` | Valida produto em `Products` e soma quantidade (`1..99`). |
+| `PATCH` | `/api/cart/items/{productId}` | Access Token JWT | `UpdateCartItemFunction` | Atualiza quantidade (`1..99`) de item no carrinho. |
+| `DELETE` | `/api/cart/items/{productId}` | Access Token JWT | `RemoveCartItemFunction` | Remove item do carrinho do usuário. |
+| `POST` | `/api/checkout` | Access Token JWT | `CheckoutFunction` | Cria pedido (`storeId: DOCE_MEL`), calcula em centavos, idempotência e Outbox. |
+| `GET` | `/api/orders` | Access Token JWT | `GetOrdersFunction` | Lista pedidos do próprio cliente via GSI `UserOrdersIndex`. |
+| `GET` | `/api/orders/{orderId}` | Access Token JWT | `GetOrderFunction` | Detalhes do pedido validando propriedade (`404` se de terceiros). |
+| `GET` | `/api/admin/orders` | Access Token + `STORE_STAFF` | `AdminGetOrdersFunction` | Lista pedidos da loja via GSI `StoreOrdersIndex` (paginação e filtro `status`). |
+| `GET` | `/api/admin/orders/{orderId}` | Access Token + `STORE_STAFF` | `AdminGetOrderFunction` | Consulta detalhes completos do pedido, cliente e histórico. |
+| `PATCH` | `/api/admin/orders/{orderId}/status` | Access Token + `STORE_STAFF` | `AdminUpdateOrderStatusFunction` | Valida transição, atualiza status + histórico e grava evento Outbox. |
+
+### Como consultar e atualizar pedidos no painel
+- **Quadro Kanban:** consulta todas as páginas do endpoint `/api/admin/orders` e atualiza automaticamente a cada 15 segundos. `PENDING`, `PROCESSING` e `RECEIVED` aparecem em **Recebido**; `PREPARING` em **Fazendo**; `READY` em **Feito** (pronto para retirada). Pedidos `DELIVERED` e `CANCELLED` ficam em áreas de arquivo separadas.
+- **Listagem paginada:** `GET /api/admin/orders?limit=50&includeSummary=false&nextToken=...` consulta o GSI `StoreOrdersIndex` (`storeId = "DOCE_MEL"`), evitando `Scan`.
+- **Transições válidas de status** (`PATCH /api/admin/orders/{orderId}/status` com `{ "status": "..." }`):
+  - `PENDING` → `PROCESSING` | `RECEIVED` | `CANCELLED`
+  - `PROCESSING` → `RECEIVED` | `CANCELLED`
+  - `RECEIVED` → `PREPARING` | `CANCELLED`
+  - `PREPARING` → `READY` | `CANCELLED`
+  - `READY` → `DELIVERED` | `CANCELLED`
+  - `DELIVERED` e `CANCELLED` são estados finais (novas transições retornam `400`).
+- **Atualização automática:** o painel consulta novos pedidos a cada **15 segundos** e também disponibiliza o botão **Atualizar**.
+
+---
+
+## 8. Estrutura das Tabelas DynamoDB
+
+| Tabela | Partition Key | Sort Key | Índices / Recursos | Finalidade |
+| --- | --- | --- | --- | --- |
+| `ProductsTable` | `id` (Number) | — | — | Catálogo oficial de produtos e preços. |
+| `CartsTable` | `userId` (String) | `productId` (Number) | — | Carrinho persistente isolado por `sub` do Cognito. |
+| `OrdersTable` | `orderId` (String) | — | `UserOrdersIndex` (`userId` + `createdAt`) e `StoreOrdersIndex` (`storeId` + `createdAt`) | Pedidos com snapshot de itens, dados do cliente, `storeId`, status e `statusHistory`. |
+| `OrderCodeCountersTable` | `date` (String) | — | — | Contador atômico para códigos curtos diários (`0001`..`9999`). |
+| `IdempotencyTable` | `idempotencyId` (String) | — | TTL `expiresAt` | Evita pedidos duplicados por tentativa de checkout. |
+| `OutboxTable` | `eventId` (String) | — | Stream `NEW_IMAGE` + TTL `expiresAt` | Garante publicação atômica de `OrderCreated` e `OrderStatusUpdated`. |
+
+---
+
+## 9. Instalação, Testes e Comandos CDK
+
+Pré-requisitos: **Node.js 24+**, **AWS CLI** e **AWS CDK CLI**.
+
+```bash
+# 1. Instalar dependências do bundle frontend (Amplify Auth v6 + esbuild) e gerar auth-bundle.js
+npm install
+npm run build:frontend
+
+# 2. Instalar dependências do backend e executar testes (27 testes)
+cd backend
+npm install
+npm test
+
+# 3. Instalar dependências do CDK, compilar, testar e sintetizar
+cd ../infra
+npm install
+npm run build
+npm test
+npx cdk synth
+npx cdk diff
+```
+
+### Seed de produtos
+```powershell
+$env:PRODUCTS_TABLE = "<ProductsTableName>"
+cd backend
+node seed/import-products.js
+```
+
+### Deploy (apenas quando autorizado)
+```bash
+cd infra
+npx cdk deploy
+```
+
+> **Observação sobre pedidos legados:** pedidos criados antes da inclusão de `storeId` não aparecerão no índice `StoreOrdersIndex` até possuírem `storeId: "DOCE_MEL"`. Os novos pedidos criados via checkout ou atualizados por `ProcessOrder` / painel administrativo preenchem `storeId` automaticamente sem recriar a tabela.
+
+Para localizar e migrar pedidos legados, use `backend/seed/backfill-order-store-id.js`. O modo padrão é somente leitura, mas ainda percorre a tabela inteira e pode gerar custo de leitura:
+
+```powershell
+$env:ORDERS_TABLE = "<OrdersTableName>"
+$env:AWS_REGION = "us-east-1"
+cd backend
+node seed/backfill-order-store-id.js
+```
+
+Execute somente depois que `StoreOrdersIndex` existir na tabela. O modo de simulação percorre a tabela inteira e pode gerar custo de leitura. Revise o resultado antes de autorizar gravações; a aplicação exige os dois argumentos explícitos:
+
+```powershell
+node seed/backfill-order-store-id.js --apply --confirm DOCE_MEL
+```
+
+Os recursos que contêm dados (tabelas DynamoDB, User Pool, App Client, grupo de funcionários, bucket do site, filas e log de auditoria) usam `RemovalPolicy.RETAIN`. Isso protege os recursos contra exclusão por remoção/substituição da stack; não habilita Point-in-Time Recovery (PITR).

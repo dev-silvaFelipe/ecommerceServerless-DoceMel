@@ -1,0 +1,22 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.1184.0",
+    "@aws-sdk/client-dynamodb": "^3.1182.0",
+    "@aws-sdk/client-eventbridge": "^3.1184.0",
+    "@aws-sdk/lib-dynamodb": "^3.1182.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

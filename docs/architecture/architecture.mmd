@@ -1,0 +1,107 @@
+flowchart LR
+    %% Atores e Interfaces Frontend
+    Client["Cliente (Browser)"]
+    Staff["Funcionário membro de STORE_STAFF (Browser)"]
+    StoreUI["Loja Doce Mel (index.html + Modal Auth)"]
+    AdminUI["Painel Administrativo (painel-loja.html)"]
+
+    %% Borda e Hospedagem Estatica
+    CloudFront["Amazon CloudFront (HTTPS + OAC)"]
+    S3["Amazon S3 (Bucket Privado Estatico)"]
+
+    %% Autenticacao e Perfis
+    Cognito["Amazon Cognito User Pool (Amplify Auth v6 SRP)"]
+    StaffGroup["Grupo STORE_STAFF (Provisionamento Admin)"]
+
+    %% API Gateway e Lambdas Sincronas
+    APIGW["Amazon API Gateway HTTP API (CommerceHttpApi)"]
+    JwtAuth["JWT Authorizer (Valida Signature, iss, client_id)"]
+    LambdaProducts["Lambda GetProducts"]
+    LambdaAuth["Lambda GetMe (token_use=access)"]
+    LambdaBasket["Lambdas Basket (GetCart, AddItem, UpdateItem, RemoveItem)"]
+    LambdaOrdering["Lambdas Ordering Cliente (Checkout, GetOrders, GetOrder)"]
+    LambdaAdmin["Lambdas Admin (exigem STORE_STAFF: AdminGetOrders, AdminGetOrder, AdminUpdateStatus)"]
+
+    %% Persistencia DynamoDB
+    DDBProducts[("DynamoDB Products")]
+    DDBCarts[("DynamoDB Carts")]
+    DDBOrders[("DynamoDB Orders + UserOrdersIndex + StoreOrdersIndex")]
+    DDBIdem[("DynamoDB Idempotency")]
+    DDBOutbox[("DynamoDB Outbox + Streams NEW_IMAGE")]
+
+    %% Camada Assincrona Orientada a Eventos
+    LambdaPublisher["Lambda PublishOrderEvent"]
+    OutboxDLQ["SQS OutboxPublishDLQ"]
+    EventBus["Amazon EventBridge (CommerceEventBus)"]
+    RuleOrder["Rule OrderCreated (source: doce-mel.orders)"]
+    RuleStatus["Rule OrderStatusUpdated (Auditoria)"]
+    DeliveryDLQ["SQS OrderEventDeliveryDLQ"]
+    OrderQueue["SQS OrderProcessingQueue"]
+    OrderDLQ["SQS OrderProcessingDLQ"]
+    LambdaProcessOrder["Lambda ProcessOrder (Idempotente)"]
+
+    %% Observabilidade
+    CloudWatch["Amazon CloudWatch (Logs + 6 Alarmes)"]
+
+    %% Fluxos Frontend e Autenticacao
+    Client --> StoreUI
+    Staff --> AdminUI
+    StoreUI -- "Login / Cadastro / Reset (SRP)" --> Cognito
+    AdminUI -- "Login Funcionário (SRP)" --> Cognito
+    Cognito --- StaffGroup
+
+    StoreUI -- "1. HTTPS GET /* (HTML/CSS/JS Bundle)" --> CloudFront
+    AdminUI -- "1. HTTPS GET /painel-loja.html" --> CloudFront
+    CloudFront -- "OAC" --> S3
+
+    StoreUI -- "2. HTTPS /api/* + Bearer Access Token" --> CloudFront
+    AdminUI -- "2. HTTPS /api/admin/* + Bearer Access Token" --> CloudFront
+    CloudFront -- "CachingDisabled + Forward Auth" --> APIGW
+    APIGW -. "JWT Authorizer" .-> JwtAuth
+    JwtAuth -. "JWKS" .-> Cognito
+
+    %% Rotas da API
+    APIGW -- "GET /api/products (Publica)" --> LambdaProducts
+    APIGW -- "GET /api/me" --> LambdaAuth
+    APIGW -- "GET, POST, PATCH, DELETE /api/cart*" --> LambdaBasket
+    APIGW -- "POST /api/checkout, GET /api/orders*" --> LambdaOrdering
+    APIGW -- "GET /api/admin/orders*, PATCH .../status (exige Access Token + STORE_STAFF)" --> LambdaAdmin
+
+    %% Banco de Dados
+    LambdaProducts -- "Scan" --> DDBProducts
+    LambdaBasket -- "Read" --> DDBProducts
+    LambdaBasket -- "Query / Update / Delete" --> DDBCarts
+    LambdaOrdering -- "AdminGetUser" --> Cognito
+    LambdaOrdering -- "BatchGet / Query" --> DDBProducts
+    LambdaOrdering -- "Query UserOrdersIndex" --> DDBOrders
+    LambdaOrdering -- "TransactWrite (Order + Idempotency + Outbox + Limpa Carts)" --> DDBOrders
+    LambdaOrdering -- "TransactWrite" --> DDBIdem
+    LambdaOrdering -- "TransactWrite" --> DDBOutbox
+    LambdaOrdering -- "TransactWrite Delete" --> DDBCarts
+    LambdaAdmin -- "Query StoreOrdersIndex / GetItem" --> DDBOrders
+    LambdaAdmin -- "TransactWrite (Update Status + Outbox)" --> DDBOrders
+    LambdaAdmin -- "TransactWrite Outbox" --> DDBOutbox
+
+    %% Camada Assincrona
+    DDBOutbox -. "DynamoDB Streams (INSERT)" .-> LambdaPublisher
+    LambdaPublisher -. "Falha apos retentativas" .-> OutboxDLQ
+    LambdaPublisher -. "PutEvents (OrderCreated / OrderStatusUpdated)" .-> EventBus
+    EventBus -. "Match OrderCreated" .-> RuleOrder
+    EventBus -. "Match OrderStatusUpdated" .-> RuleStatus
+    RuleOrder -. "Target SQS" .-> OrderQueue
+    RuleOrder -. "Falha entrega EventBridge" .-> DeliveryDLQ
+    OrderQueue -. "Trigger SQS (ReportBatchItemFailures)" .-> LambdaProcessOrder
+    OrderQueue -. "Redrive Policy (maxReceiveCount=3)" .-> OrderDLQ
+    LambdaProcessOrder -. "PENDING -> PROCESSING -> RECEIVED" .-> DDBOrders
+
+    %% Monitoramento
+    RuleStatus -. "Audit Logs" .-> CloudWatch
+    LambdaProducts -. "Logs" .-> CloudWatch
+    LambdaBasket -. "Logs" .-> CloudWatch
+    LambdaOrdering -. "Logs + Alarme Erro" .-> CloudWatch
+    LambdaAdmin -. "Logs" .-> CloudWatch
+    LambdaPublisher -. "Logs + Alarme Erro" .-> CloudWatch
+    LambdaProcessOrder -. "Logs + Alarme Erro" .-> CloudWatch
+    OrderDLQ -. "Alarme Mensagens" .-> CloudWatch
+    DeliveryDLQ -. "Alarme Mensagens" .-> CloudWatch
+    OutboxDLQ -. "Alarme Mensagens" .-> CloudWatch
