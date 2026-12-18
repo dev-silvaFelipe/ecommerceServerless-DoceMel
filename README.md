@@ -5,7 +5,6 @@ Loja virtual headless da sorveteria artesanal **Doce Mel**, evoluída para uma a
 ## Entrega do desafio
 
 - **Loja publicada:** [https://d21cxgfoy5dj1f.cloudfront.net](https://d21cxgfoy5dj1f.cloudfront.net)
-- **Repositório GitHub:** [dev-silvaFelipe/ecommerceServerless-DoceMel](https://github.com/dev-silvaFelipe/ecommerceServerless-DoceMel)
 
 ---
 
@@ -92,7 +91,7 @@ Utilize o script administrativo [backend/seed/provision-staff.js](backend/seed/p
 ```powershell
 # PowerShell (Windows)
 $env:USER_POOL_ID = "<CognitoUserPoolId>"
-$env:STAFF_EMAIL = "frfs2@discente.ifpe.edu.br"
+$env:STAFF_EMAIL = "SUBSTITUA_PELO_EMAIL_DO_FUNCIONARIO"
 $env:STAFF_NAME = "Equipe Doce Mel"
 cd backend
 node seed/provision-staff.js
@@ -100,7 +99,7 @@ node seed/provision-staff.js
 
 ```bash
 # Bash (Linux/macOS)
-USER_POOL_ID="<CognitoUserPoolId>" STAFF_EMAIL="frfs2@discente.ifpe.edu.br" STAFF_NAME="Equipe Doce Mel" node backend/seed/provision-staff.js
+USER_POOL_ID="<CognitoUserPoolId>" STAFF_EMAIL="SUBSTITUA_PELO_EMAIL_DO_FUNCIONARIO" STAFF_NAME="Equipe Doce Mel" node backend/seed/provision-staff.js
 ```
 
 - O Cognito enviará uma senha temporária aleatória por e-mail; no primeiro login, o funcionário definirá sua própria senha.
@@ -112,7 +111,7 @@ Via script (`provision-staff.js` trata `UsernameExistsException` e vincula o usu
 ```bash
 aws cognito-idp admin-add-user-to-group \
   --user-pool-id "<CognitoUserPoolId>" \
-  --username "usuario@suasorveteria.com" \
+  --username "USUARIO_DO_COGNITO" \
   --group-name "STORE_STAFF"
 ```
 

@@ -9,7 +9,7 @@
  *
  * Uso (PowerShell):
  *   $env:USER_POOL_ID = "<CognitoUserPoolId>"
- *   $env:STAFF_EMAIL = "gerente@sua-loja.com"
+ *   $env:STAFF_EMAIL = "SUBSTITUA_PELO_EMAIL_DO_FUNCIONARIO"
  *   $env:STAFF_NAME = "Gerente Doce Mel"
  *   node seed/provision-staff.js
  */

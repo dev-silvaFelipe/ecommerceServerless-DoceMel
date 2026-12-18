@@ -20,7 +20,7 @@ function makeAuthEvent({
   tokenUse = 'access',
   iss = 'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_test',
   clientId = 'client-123',
-  username = 'frfs2@discente.ifpe.edu.br',
+  username = 'staff-test-user',
   email,
   groups,
   body,
@@ -289,7 +289,7 @@ test('Exige STORE_STAFF nas rotas admin e permite qualquer membro do grupo', asy
   const otherStaff = makeAuthEvent({
     sub: 'staff-other',
     username: 'cognito-random-id',
-    email: 'outro@docemel.com',
+    email: 'other-staff-user',
     groups: ['STORE_STAFF'],
   });
   assert.equal((await adminGetOrders(otherStaff)).statusCode, 200);
@@ -323,8 +323,8 @@ test('Operador STORE_STAFF lista pedidos com StoreOrdersIndex, filtro, paginaç�
         orderCode: '0001',
         storeId: 'DOCE_MEL',
         userId: 'cust-1',
-        customerName: 'Maria Silva',
-        customerEmail: 'maria@exemplo.com',
+        customerName: 'Cliente de teste 1',
+        customerEmail: 'customer-test-1',
         status: 'RECEIVED',
         totalCents: 1700,
         createdAt: '2026-12-03T12:00:00.000Z',
@@ -413,7 +413,7 @@ test('Operador STORE_STAFF lista pedidos com StoreOrdersIndex, filtro, paginaç�
     })
   );
   assert.equal(detailRes.statusCode, 200);
-  assert.equal(JSON.parse(detailRes.body).order.customer.name, 'Maria Silva');
+  assert.equal(JSON.parse(detailRes.body).order.customer.name, 'Cliente de teste 1');
 
   // Filtro por status PREPARING
   const filteredRes = await handler(
@@ -447,8 +447,8 @@ test('PATCH /api/admin/orders/{orderId}/status valida transições, grava histó
         orderCode: '0005',
         storeId: 'DOCE_MEL',
         userId: 'cust-1',
-        customerName: 'Ana Paula',
-        customerEmail: 'ana@exemplo.com',
+        customerName: 'Cliente de teste 2',
+        customerEmail: 'customer-test-2',
         status: 'RECEIVED',
         totalCents: 1290,
         createdAt: '2026-12-03T12:00:00.000Z',
@@ -462,7 +462,7 @@ test('PATCH /api/admin/orders/{orderId}/status valida transições, grava histó
   const cognitoClient = {
     async send() {
       return {
-        UserAttributes: [{ Name: 'email', Value: 'atendente@docemel.com' }],
+        UserAttributes: [{ Name: 'email', Value: 'staff-test-user' }],
       };
     },
   };
@@ -501,7 +501,7 @@ test('PATCH /api/admin/orders/{orderId}/status valida transições, grava histó
   assert.equal(step1Body.order.statusHistory.length, 1);
   assert.equal(step1Body.order.statusHistory[0].previousStatus, 'RECEIVED');
   assert.equal(step1Body.order.statusHistory[0].newStatus, 'PREPARING');
-  assert.equal(step1Body.order.statusHistory[0].updatedBy.email, 'atendente@docemel.com');
+  assert.equal(step1Body.order.statusHistory[0].updatedBy.email, 'staff-test-user');
   assert.equal(docClient.outboxMap.size, 1);
 
   const outboxEvt = [...docClient.outboxMap.values()][0];

@@ -553,7 +553,7 @@
               type="email"
               id="auth-login-email"
               class="dm-auth-input"
-              placeholder="seu@email.com"
+              placeholder="Digite seu e-mail"
               autocomplete="email"
               value="${escapeHtml(pendingEmail)}"
               required
@@ -627,7 +627,7 @@
               type="email"
               id="auth-signup-email"
               class="dm-auth-input"
-              placeholder="seu@email.com"
+              placeholder="Digite seu e-mail"
               autocomplete="email"
               required
             />
@@ -698,7 +698,7 @@
               type="email"
               id="auth-confirm-email"
               class="dm-auth-input"
-              placeholder="seu@email.com"
+              placeholder="Digite seu e-mail"
               autocomplete="email"
               value="${escapeHtml(pendingEmail)}"
               required
@@ -749,7 +749,7 @@
               type="email"
               id="auth-reset-email"
               class="dm-auth-input"
-              placeholder="seu@email.com"
+              placeholder="Digite seu e-mail"
               autocomplete="email"
               value="${escapeHtml(pendingEmail)}"
               required
@@ -792,7 +792,7 @@
               type="email"
               id="auth-reset-confirm-email"
               class="dm-auth-input"
-              placeholder="seu@email.com"
+              placeholder="Digite seu e-mail"
               autocomplete="email"
               value="${escapeHtml(pendingEmail)}"
               required

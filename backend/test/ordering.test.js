@@ -395,7 +395,7 @@ test('GetOrders lista pedidos do usuário em ordem decrescente com paginação i
             previousStatus: 'PROCESSING',
             newStatus: 'RECEIVED',
             updatedAt: '2026-12-01T10:01:00.000Z',
-            updatedBy: { role: 'STORE_STAFF', email: 'staff@example.com', userId: 'staff-sub' },
+            updatedBy: { role: 'STORE_STAFF', email: 'staff-test-user', userId: 'staff-sub' },
           },
         ],
       },
