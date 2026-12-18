@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel da Loja | Doce Mel Sorveteria</title>
+  <link rel="icon" type="image/png" href="images/Logo.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+
+<body class="admin-body">
+  <!-- Tela de bloqueio / acesso restrito exibida enquanto verifica ou quando não autorizado -->
+  <section class="admin-gate" id="admin-gate">
+    <div class="admin-gate__card">
+      <img src="images/Logo.png" alt="Doce Mel" class="admin-gate__logo" />
+      <h1 class="admin-gate__title" id="admin-gate-title">Verificando acesso ao painel...</h1>
+      <p class="admin-gate__message" id="admin-gate-message">
+        Aguarde enquanto confirmamos suas credenciais de funcionário da Doce Mel.
+      </p>
+      <div class="admin-gate__actions" id="admin-gate-actions" hidden>
+        <button type="button" class="admin-btn admin-btn--primary" id="admin-gate-login-btn" hidden>
+          <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Entrar como funcionário
+        </button>
+        <a href="index.html" class="admin-btn admin-btn--secondary" id="admin-gate-store-link">
+          <i class="fa-solid fa-ice-cream" aria-hidden="true"></i> Voltar para a loja
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Aplicação Administrativa (exibida apenas para grupo STORE_STAFF) -->
+  <div class="admin-shell" id="admin-shell" hidden>
+    <div class="admin-sidebar-backdrop" id="admin-sidebar-backdrop"></div>
+
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Menu administrativo">
+      <div class="admin-sidebar__brand">
+        <img src="images/Logo.png" alt="Doce Mel" class="admin-sidebar__logo" />
+        <div>
+          <span class="admin-sidebar__title">Doce Mel</span>
+          <span class="admin-sidebar__subtitle">Pedidos da Loja</span>
+        </div>
+      </div>
+
+      <nav class="admin-sidebar__nav">
+        <a href="#orders-kanban" class="admin-nav-item admin-nav-item--active">
+          <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+          <span>Quadro de pedidos</span>
+        </a>
+      </nav>
+
+      <div class="admin-sidebar__footer">
+        <div class="admin-sidebar__status">
+          <span class="admin-live-dot" aria-hidden="true"></span>
+          <span>Atualização automática (15s)</span>
+        </div>
+        <button type="button" class="admin-sidebar__logout" id="admin-logout-btn">
+          <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+          <span>Sair da conta</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="admin-main-wrapper">
+      <header class="admin-topbar">
+        <div class="admin-topbar__left">
+          <button
+            type="button"
+            class="admin-menu-btn"
+            id="admin-menu-btn"
+            aria-label="Abrir menu lateral"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          </button>
+          <div>
+            <h1 class="admin-topbar__heading">Quadro de Pedidos</h1>
+            <p class="admin-topbar__subheading" id="admin-last-sync">Carregando dados...</p>
+          </div>
+        </div>
+
+        <div class="admin-topbar__right">
+          <button type="button" class="admin-btn admin-btn--outline" id="admin-refresh-btn">
+            <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+            <span>Atualizar</span>
+          </button>
+
+          <div class="admin-staff-profile" id="admin-staff-profile">
+            <span class="admin-staff-profile__badge">STORE_STAFF</span>
+            <div class="admin-staff-profile__info">
+              <strong id="admin-staff-name">Funcionário</strong>
+              <small id="admin-staff-email">—</small>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <section class="admin-section" id="orders-kanban" aria-label="Quadro Kanban de pedidos">
+          <p class="admin-kanban__hint">
+            Arraste os pedidos entre as etapas ou use os botões. “Feito” significa pronto para retirada.
+          </p>
+
+          <div class="admin-kanban" id="admin-kanban">
+            <section class="admin-kanban__column" data-kanban-column="RECEIVED" aria-label="Pedidos recebidos">
+              <header class="admin-kanban__column-header admin-kanban__column-header--received">
+                <h2>Recebido</h2>
+                <span class="admin-kanban__count" id="kanban-received-count">0</span>
+              </header>
+              <div class="admin-kanban__cards" id="kanban-received">
+                <p class="admin-empty-hint">Carregando pedidos...</p>
+              </div>
+            </section>
+
+            <section class="admin-kanban__column" data-kanban-column="PREPARING" aria-label="Pedidos em preparo">
+              <header class="admin-kanban__column-header admin-kanban__column-header--preparing">
+                <h2>Fazendo</h2>
+                <span class="admin-kanban__count" id="kanban-preparing-count">0</span>
+              </header>
+              <div class="admin-kanban__cards" id="kanban-preparing">
+                <p class="admin-empty-hint">Carregando pedidos...</p>
+              </div>
+            </section>
+
+            <section class="admin-kanban__column" data-kanban-column="READY" aria-label="Pedidos prontos para retirada">
+              <header class="admin-kanban__column-header admin-kanban__column-header--ready">
+                <h2>Feito</h2>
+                <span class="admin-kanban__count" id="kanban-ready-count">0</span>
+              </header>
+              <div class="admin-kanban__cards" id="kanban-ready">
+                <p class="admin-empty-hint">Carregando pedidos...</p>
+              </div>
+            </section>
+          </div>
+
+          <div class="admin-kanban__archive">
+            <section class="admin-kanban__archive-column" aria-label="Pedidos retirados">
+              <header class="admin-kanban__archive-header">
+                <h2>Retirados</h2>
+                <span class="admin-kanban__count" id="kanban-delivered-count">0</span>
+              </header>
+              <div class="admin-kanban__cards" id="kanban-delivered"></div>
+            </section>
+
+            <section class="admin-kanban__archive-column" aria-label="Pedidos cancelados">
+              <header class="admin-kanban__archive-header">
+                <h2>Cancelados</h2>
+                <span class="admin-kanban__count" id="kanban-cancelled-count">0</span>
+              </header>
+              <div class="admin-kanban__cards" id="kanban-cancelled"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite">
+    <span class="toast__emoji" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+    <span id="toast-message"></span>
+  </div>
+
+  <script src="js/auth-config.js" defer></script>
+  <script src="js/auth-bundle.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/kanban.js" defer></script>
+</body>
+
+</html>

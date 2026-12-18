@@ -1,0 +1,66 @@
+[
+  {
+    "id": 1,
+    "nome": "Sorvete",
+    "categoria": "Sorvete",
+    "preco": 8.50,
+    "imagem": "./images/Anastasia.png",
+    "descricao": "Sorvete cremoso nos sabores tradicionais. Escolha entre nossos sabores irresistíveis."
+  },
+  {
+    "id": 2,
+    "nome": "Gelato",
+    "categoria": "Gelato",
+    "preco": 9.90,
+    "imagem": "./images/Crepusculo.png",
+    "descricao": "Gelato artesanal com sabor e textura premium e exclusivas, disponiveis limitadamente por temporada."
+  },
+  {
+    "id": 3,
+    "nome": "Sundae Tropical",
+    "categoria": "Sundae Tropical",
+    "preco": 12.90,
+    "imagem": "./images/SaladaDeFrutaComSorvete.png",
+    "descricao": "Sundae generoso com Salada de frutas, calda de sorvete, leite condensado e cereja no topo."
+  },
+  {
+    "id": 4,
+    "nome": "Milkshake Cremoso",
+    "categoria": "Milkshake",
+    "preco": 16.90,
+    "imagem": "./images/MIlkshake.jpeg",
+    "descricao": "Milkshake ultra cremoso preparado na hora com sorvete premium e leite gelado. Disponível em diversos sabores."
+  },
+  {
+    "id": 5,
+    "nome": "Pote Artesanal 2L",
+    "categoria": "Pote",
+    "preco": 32.00,
+    "imagem": "./images/Seletos.png",
+    "descricao": "Pote de 2 litros do nosso sorvete artesanal feito com ingredientes selecionados. Perfeito para compartilhar em família."
+  },
+  {
+    "id": 6,
+    "nome": "Picolé Trufado",
+    "categoria": "Picolé",
+    "preco": 3.90,
+    "imagem": "./images/PicoleComCobertura.png",
+    "descricao": "Picolé trufado de chocolate, com cobertura de chocolate e castanhas para mais crocancia, ideal para os dias quentes."
+  },
+  {
+    "id": 7,
+    "nome": "Açaí na Tigela",
+    "categoria": "Açaí",
+    "preco": 22.90,
+    "imagem": "./images/Açai.png",
+    "descricao": "Tigela generosa de açaí puro."
+  },
+  {
+    "id": 8,
+    "nome": "Brownie com Sorvete",
+    "categoria": "Sobremesa",
+    "preco": 24.90,
+    "imagem": "./images/BrownieComSorvete.png",
+    "descricao": "Bolo quente de chocolate com calda de chocolate derretida acompanhado de uma bola de sorvete de Ninho. Contraste perfeito de temperaturas."
+  }
+]
