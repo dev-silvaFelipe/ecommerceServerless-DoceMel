@@ -27,6 +27,14 @@ export class ApiGatewayResources {
     this.httpApi = new apigateway.HttpApi(scope, 'CommerceHttpApi', {
       apiName: 'DoceMelCommerceApi',
     });
+
+    const defaultStage = this.httpApi.defaultStage?.node.defaultChild;
+    if (defaultStage instanceof apigateway.CfnStage) {
+      defaultStage.defaultRouteSettings = {
+        throttlingBurstLimit: 40,
+        throttlingRateLimit: 20,
+      };
+    }
   }
 
   /**
