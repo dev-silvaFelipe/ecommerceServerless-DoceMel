@@ -11,6 +11,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1194.0",
     "@aws-sdk/client-cognito-identity-provider": "^3.1184.0",
     "@aws-sdk/client-dynamodb": "^3.1182.0",
     "@aws-sdk/client-eventbridge": "^3.1184.0",

@@ -279,6 +279,25 @@ Não execute exclusões destrutivas sem confirmar o que contém dados:
 
 Exclusão manual de recursos compartilhados ou produção pode causar perda permanente de dados.
 
+### Enriquecimento do catálogo com Amazon Bedrock
+
+O script [backend/seed/enrich-products-bedrock.js](backend/seed/enrich-products-bedrock.js) usa `amazon.nova-lite-v1:0` em `us-east-1` e gera somente `descricaoEnriquecida`, `palavrasChave` e `ocasioes`. Os campos factuais do catálogo não são alterados pelo script.
+
+```powershell
+cd backend
+node seed/enrich-products-bedrock.js --limit 3 --dry-run
+node seed/enrich-products-bedrock.js
+```
+
+Por padrão, o resultado é gravado em [e-commerce-Sorveteria/products.json](e-commerce-Sorveteria/products.json). Use `--database` com `PRODUCTS_TABLE` definido para gravar no DynamoDB:
+
+```powershell
+$env:PRODUCTS_TABLE = "<ProductsTableName>"
+node seed/enrich-products-bedrock.js --limit 3 --database
+```
+
+`--dry-run` nunca grava no arquivo ou no banco. A AWS CLI/SDK deve estar autenticado com permissão `bedrock:InvokeModel` e o modelo deve estar habilitado na região configurada.
+
 ## 11. Limitações e uso de IA
 
 ### Limitações conhecidas
