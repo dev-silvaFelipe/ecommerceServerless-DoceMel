@@ -84,8 +84,8 @@ function validateEnrichment(value) {
 
   return {
     descricaoEnriquecida: value.descricaoEnriquecida.trim(),
-    palavrasChave: [...new Set(value.palavrasChave.map((item) => item.trim()).filter(Boolean))],
-    ocasioes: [...new Set(value.ocasioes.map((item) => item.trim()).filter(Boolean))],
+    palavrasChave: [...new Set(value.palavrasChave.map((item) => item.trim().toLocaleLowerCase('pt-BR')).filter(Boolean))],
+    ocasioes: [...new Set(value.ocasioes.map((item) => item.trim().toLocaleLowerCase('pt-BR')).filter(Boolean))],
   };
 }
 
@@ -98,6 +98,9 @@ function buildPrompt(product) {
     'É proibido inventar ingredientes, alergênicos, composição, características nutricionais ou informações não listadas.',
     'Não confirme ingredientes quando o campo estiver vazio ou marcado para revisão.',
     'Não use frases que apresentem os dados como confirmados pela loja quando estiverem marcados como revisar.',
+    'Use descrições secas e literais. Não use clichês promocionais, marketing exagerado ou a expressão "ingredientes selecionados".',
+    'Escreva palavrasChave e ocasioes em letras minúsculas.',
+    'Para palavrasChave, use termos curtos e relevantes ao nome, categoria e dados fornecidos.',
     'Retorne somente JSON válido, sem markdown ou texto adicional.',
     'O JSON deve conter exatamente: descricaoEnriquecida (string), palavrasChave (array de strings) e ocasioes (array de strings).',
     'Dados do produto:',

@@ -24,7 +24,7 @@ test('extractJson aceita JSON retornado em bloco markdown', () => {
 test('validateEnrichment normaliza arrays e rejeita campos inválidos', () => {
   const result = validateEnrichment({
     descricaoEnriquecida: ' Uma descrição ',
-    palavrasChave: [' sorvete ', 'sorvete', ''],
+    palavrasChave: [' Sorvete ', 'sorvete', ''],
     ocasioes: [' sobremesa ', ''],
   });
   assert.deepEqual(result, {
@@ -58,4 +58,6 @@ test('buildPrompt inclui restrições contra informações inventadas', () => {
   });
   assert.match(prompt, /É proibido inventar ingredientes/);
   assert.match(prompt, /SOMENTE os dados fornecidos/);
+  assert.match(prompt, /descrições secas e literais/);
+  assert.match(prompt, /ingredientes selecionados/);
 });
