@@ -1,6 +1,7 @@
 import * as cdk from 'aws-cdk-lib';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as nodejs from 'aws-cdk-lib/aws-lambda-nodejs';
+import * as logs from 'aws-cdk-lib/aws-logs';
 import { Construct } from 'constructs';
 import * as path from 'path';
 
@@ -33,6 +34,11 @@ export class LambdaFactory {
    * Cria uma `NodejsFunction` com runtime Node.js 24, bundling das dependências e padrões de execução.
    */
   public createNodeFunction(options: CreateNodeLambdaOptions): nodejs.NodejsFunction {
+    const logGroup = new logs.LogGroup(this.scope, `${options.id}LogGroup`, {
+      retention: logs.RetentionDays.ONE_MONTH,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+    });
+
     return new nodejs.NodejsFunction(this.scope, options.id, {
       entry: path.join(this.backendRoot, options.backendEntry),
       depsLockFilePath: this.depsLockFilePath,
@@ -41,6 +47,7 @@ export class LambdaFactory {
       timeout: options.timeout ?? cdk.Duration.seconds(10),
       memorySize: options.memorySize ?? 256,
       environment: options.environment,
+      logGroup,
       bundling: {
         bundleAwsSDK: true,
       },
