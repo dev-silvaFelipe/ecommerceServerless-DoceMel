@@ -9,6 +9,12 @@ const {
 const client = new DynamoDBClient({});
 
 const dynamo = DynamoDBDocumentClient.from(client);
+const PRODUCTS_CACHE_TTL_MS = 5 * 60 * 1000;
+let productsCache;
+
+function isCacheFresh(cacheEntry, nowMs) {
+    return Boolean(cacheEntry && cacheEntry.expiresAt > nowMs);
+}
 
 // Handler principal da Lambda
 exports.handler = async (event) => {
@@ -16,6 +22,19 @@ exports.handler = async (event) => {
     try {
 
         console.log('Consultando catálogo de produtos...');
+
+        const nowMs = Date.now();
+        if (isCacheFresh(productsCache, nowMs)) {
+            console.log(`Catálogo atendido pelo cache em memória (${productsCache.items.length} produtos).`);
+            return {
+                statusCode: 200,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Cache-Control': 'private, max-age=300'
+                },
+                body: JSON.stringify(productsCache.items)
+            };
+        }
 
         // Recupera todos os produtos da tabela
         const products = [];
@@ -39,6 +58,10 @@ exports.handler = async (event) => {
 
         // Organiza os produtos pelo ID
         products.sort((a, b) => Number(a.id) - Number(b.id));
+        productsCache = {
+            items: products,
+            expiresAt: Date.now() + PRODUCTS_CACHE_TTL_MS
+        };
 
         console.log(`Encontrados ${products.length} produtos.`);
 
@@ -47,7 +70,8 @@ exports.handler = async (event) => {
             statusCode: 200,
 
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Cache-Control': 'private, max-age=300'
             },
 
             body: JSON.stringify(products)
