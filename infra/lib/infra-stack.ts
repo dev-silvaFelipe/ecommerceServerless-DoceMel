@@ -87,6 +87,31 @@ export class InfraStack extends cdk.Stack {
       handler: searchFunction,
     });
 
+    const assistantFunction = lambdaFactory.createNodeFunction({
+      id: 'AssistantFunction',
+      backendEntry: 'assistant/index.js',
+      environment: {
+        VECTOR_INDEX_BUCKET: vectorIndexBucket.bucketName,
+        VECTOR_INDEX_KEY: 'semantic-index/catalog-vectors.json',
+      },
+    });
+    vectorIndexBucket.grantRead(assistantFunction);
+    assistantFunction.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['bedrock:InvokeModel'],
+      resources: [
+        `arn:${this.partition}:bedrock:${this.region}::foundation-model/amazon.titan-embed-text-v2:0`,
+        `arn:${this.partition}:bedrock:${this.region}::foundation-model/amazon.nova-lite-v1:0`,
+        `arn:${this.partition}:bedrock:${this.region}:${this.account}:inference-profile/us.amazon.nova-lite-v1:0`,
+      ],
+    }));
+
+    this.apiGateway.addPublicRoute({
+      path: '/api/assistant',
+      methods: [apigateway.HttpMethod.POST],
+      integrationId: 'AssistantIntegration',
+      handler: assistantFunction,
+    });
+
     // 4. Hospedagem estática S3 privada + CloudFront OAC (/ e /api/*)
     this.frontend = new FrontendHostingResources(this, {
       httpApi: this.apiGateway.httpApi,

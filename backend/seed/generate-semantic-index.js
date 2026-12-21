@@ -50,6 +50,22 @@ function productText(product) {
   ].filter(Boolean).join('\n');
 }
 
+function faqChunks(markdown) {
+  const title = (markdown.match(/^#\s+.+$/m) || [''])[0];
+  const sections = markdown.split(/^##\s+/m).slice(1);
+  return sections.map((section, index) => {
+    const newline = section.indexOf('\n');
+    const heading = newline === -1 ? section.trim() : section.slice(0, newline).trim();
+    const body = newline === -1 ? '' : section.slice(newline + 1).trim();
+    return {
+      id: `faq:${index + 1}`,
+      type: 'faq',
+      title: heading,
+      text: [title, `## ${heading}`, body].filter(Boolean).join('\n'),
+    };
+  }).filter((chunk) => chunk.text.trim().length > title.length);
+}
+
 async function buildIndex(bedrockClient) {
   const products = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
   const faq = fs.readFileSync(FAQ_PATH, 'utf8');
@@ -65,12 +81,12 @@ async function buildIndex(bedrockClient) {
     });
   }
 
-  entries.push({
-    id: 'faq:loja',
-    type: 'faq',
-    text: faq,
-    embedding: await embedText(bedrockClient, faq),
-  });
+  for (const chunk of faqChunks(faq)) {
+    entries.push({
+      ...chunk,
+      embedding: await embedText(bedrockClient, chunk.text),
+    });
+  }
 
   return {
     modelId: MODEL_ID,
@@ -108,7 +124,7 @@ async function main() {
   console.log(`Índice salvo em s3://${bucket}/${args.key}`);
 }
 
-module.exports = { parseArgs, extractEmbedding, embedText, productText, buildIndex };
+module.exports = { parseArgs, extractEmbedding, embedText, productText, faqChunks, buildIndex };
 
 if (require.main === module) {
   main().catch((error) => {

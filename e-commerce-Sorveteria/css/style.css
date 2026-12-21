@@ -815,6 +815,108 @@ button {
 }
 
 /* ============================================================
+   ASSISTENTE RAG
+   ============================================================ */
+.assistant-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--red-500);
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.assistant-chat {
+  position: fixed;
+  right: 24px;
+  bottom: 92px;
+  z-index: 1000;
+  width: min(360px, calc(100vw - 32px));
+  height: 480px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.assistant-chat__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--red-500);
+  color: white;
+}
+
+.assistant-chat__header div {
+  display: grid;
+}
+
+.assistant-chat__header span {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.assistant-chat__header button {
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.assistant-chat__messages {
+  height: 354px;
+  overflow-y: auto;
+  padding: 14px;
+  background: var(--gray-50);
+}
+
+.assistant-chat__message {
+  max-width: 85%;
+  margin: 0 0 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: white;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.assistant-chat__message--user {
+  margin-left: auto;
+  background: var(--red-100);
+}
+
+.assistant-chat__form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding: 10px;
+}
+
+.assistant-chat__form input {
+  min-width: 0;
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.assistant-chat__form button {
+  border: 0;
+  border-radius: 8px;
+  background: var(--red-500);
+  color: white;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+/* ============================================================
    10. FOOTER
    ============================================================ */
 .footer {

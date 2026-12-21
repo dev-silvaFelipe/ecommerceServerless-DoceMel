@@ -300,6 +300,27 @@
     <span id="toast-message">Item adicionado!</span>
   </div>
 
+  <button class="assistant-fab" id="assistant-fab" type="button" aria-label="Abrir assistente da loja" aria-expanded="false">
+    <i class="fa-solid fa-comments" aria-hidden="true"></i>
+  </button>
+
+  <section class="assistant-chat" id="assistant-chat" aria-label="Assistente da loja" hidden>
+    <header class="assistant-chat__header">
+      <div>
+        <strong>Assistente Doce Mel</strong>
+        <span>Horários e catálogo</span>
+      </div>
+      <button id="assistant-close" type="button" aria-label="Fechar chat">&times;</button>
+    </header>
+    <div class="assistant-chat__messages" id="assistant-messages" aria-live="polite">
+      <p class="assistant-chat__message assistant-chat__message--bot">Olá! Posso ajudar com horários e informações do catálogo.</p>
+    </div>
+    <form class="assistant-chat__form" id="assistant-form">
+      <input id="assistant-input" name="message" type="text" maxlength="500" placeholder="Digite sua pergunta" autocomplete="off" required />
+      <button type="submit">Enviar</button>
+    </form>
+  </section>
+
   <footer class="footer" id="footer">
     <div class="footer__container">
       <div class="footer__brand">
@@ -340,6 +361,7 @@
 <script src="js/menu.js" defer></script>
 
 <script src="js/scroll.js" defer></script>
+<script src="js/assistant-chat.js" defer></script>
 </body>
 
 </html>

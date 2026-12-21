@@ -141,9 +141,9 @@ describe('InfraStack - Doce Mel E-Commerce Serverless', () => {
       },
     });
 
-    // 15 funções (GetProducts, SearchProducts, GetMe, 4 Basket, 3 Ordering cliente,
-    // 3 Ordering admin, PublishOrderEvent, ProcessOrder)
-    expect(Object.keys(lambdas).length).toBe(15);
+    // 16 funções (GetProducts, SearchProducts, Assistant, GetMe, 4 Basket,
+    // 3 Ordering cliente, 3 Ordering admin, PublishOrderEvent, ProcessOrder)
+    expect(Object.keys(lambdas).length).toBe(16);
   });
 
   test('Configura HTTP API com JWT Authorizer compatível com Access Token SRP e rotas administrativas', () => {

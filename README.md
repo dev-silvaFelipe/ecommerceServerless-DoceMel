@@ -310,6 +310,25 @@ node seed/generate-semantic-index.js --bucket "<VectorIndexBucketName>"
 
 O bucket específico é criado pela infraestrutura como `VectorIndexBucket`. O objeto é gravado em `semantic-index/catalog-vectors.json`; o bucket não é público. Em `--dry-run`, os embeddings não são enviados ao S3.
 
+### Assistente RAG local
+
+O CLI [backend/test-assistant.js](backend/test-assistant.js) usa o mesmo índice vetorial, o Titan Embeddings para a pergunta e Nova Lite para a resposta.
+
+```powershell
+cd backend
+$env:AWS_REGION="us-east-1"
+node test-assistant.js --index "../CAMINHO/para/catalog-vectors.json"
+```
+
+Também é possível carregar o índice do S3:
+
+```powershell
+$env:VECTOR_INDEX_BUCKET="<VectorIndexBucketName>"
+node test-assistant.js
+```
+
+Requer credenciais AWS locais e permissões de leitura no índice e `bedrock:InvokeModel` para Titan e Nova Lite.
+
 ## 11. Limitações e uso de IA
 
 ### Limitações conhecidas
