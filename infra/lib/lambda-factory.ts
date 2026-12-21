@@ -36,7 +36,7 @@ export class LambdaFactory {
   public createNodeFunction(options: CreateNodeLambdaOptions): nodejs.NodejsFunction {
     const logGroup = new logs.LogGroup(this.scope, `${options.id}LogGroup`, {
       retention: logs.RetentionDays.ONE_MONTH,
-      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
 
     return new nodejs.NodejsFunction(this.scope, options.id, {
