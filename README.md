@@ -36,7 +36,7 @@ Loja virtual headless da sorveteria artesanal **Doce Mel**, evoluída para uma a
 
 ## 3. Arquitetura
 
-O diagrama de arquitetura está disponível em [PDF para entrega](docs/architecture/architecture.pdf) e em [fonte Mermaid editável](docs/architecture/architecture.mmd).
+O diagrama de arquitetura está disponível em [PDF para entrega](docs/architecture/architecture.pdf), [imagem PNG](docs/architecture/architecture.png) e [fonte Mermaid editável](docs/architecture/architecture.mmd).
 
 ### Fluxo Síncrono
 1. O cliente ou funcionário acessa `https://<cloudfront-domain>` e recebe os arquivos estáticos do **Amazon S3 privado** protegido por **Origin Access Control (OAC)**.
@@ -192,7 +192,7 @@ Pré-requisitos: **Node.js 24+**, **AWS CLI** e **AWS CDK CLI**.
 npm install
 npm run build:frontend
 
-# 2. Instalar dependências do backend e executar testes (27 testes)
+# 2. Instalar dependências do backend e executar testes
 cd backend
 npm install
 npm test
