@@ -96,7 +96,7 @@ async function importProducts() {
                     descricaoEnriquecida: product.descricaoEnriquecida ?? null,
                     palavrasChave: product.palavrasChave ?? [],
                     sinonimosBusca: product.sinonimosBusca ?? [],
-                    ocasioesSugestivas: product.ocasioesSugestivas ?? [],
+                    ocasioes: product.ocasioes ?? [],
                     dataAtualizacao: product.dataAtualizacao
                 }
             })

@@ -7,12 +7,12 @@
     "imagem": "./images/Anastasia.png",
     "disponivel": true,
     "descricao": "Sorvete cremoso. Os sabores disponíveis devem ser consultados na loja.",
-    "ingredientesConhecidos": ["sorvete", "leite", "açúcar", "creme de leite, água, emulsificante, saborizante"],
+    "ingredientesConhecidos": ["sorvete", "leite", "açúcar", "creme de leite", "água", "emulsificante", "saborizante"],
     "ingredientesStatus": "revisar",
     "descricaoEnriquecida": null,
     "palavrasChave": [],
     "sinonimosBusca": [],
-    "ocasioesSugestivas": [],
+    "ocasioes": [],
     "dataAtualizacao": "2026-12-21"
   },
   {
@@ -23,12 +23,12 @@
     "imagem": "./images/Crepusculo.png",
     "disponivel": true,
     "descricao": "Gelato artesanal.",
-    "ingredientesConhecidos": ["leite", "açúcar", "creme de leite, emulsificante, água"],
+    "ingredientesConhecidos": ["leite", "açúcar", "creme de leite", "emulsificante", "água"],
     "ingredientesStatus": "revisar",
     "descricaoEnriquecida": null,
     "palavrasChave": [],
     "sinonimosBusca": [],
-    "ocasioesSugestivas": [],
+    "ocasioes": [],
     "dataAtualizacao": "2026-12-21"
   },
   {
@@ -44,7 +44,7 @@
     "descricaoEnriquecida": null,
     "palavrasChave": [],
     "sinonimosBusca": [],
-    "ocasioesSugestivas": [],
+    "ocasioes": [],
     "dataAtualizacao": "2026-12-21"
   },
   {
@@ -60,7 +60,7 @@
     "descricaoEnriquecida": null,
     "palavrasChave": [],
     "sinonimosBusca": [],
-    "ocasioesSugestivas": [],
+    "ocasioes": [],
     "dataAtualizacao": "2026-12-21"
   },
   {
@@ -76,7 +76,7 @@
     "descricaoEnriquecida": null,
     "palavrasChave": [],
     "sinonimosBusca": [],
-    "ocasioesSugestivas": [],
+    "ocasioes": [],
     "dataAtualizacao": "2026-12-21"
   },
   {
@@ -92,7 +92,7 @@
     "descricaoEnriquecida": null,
     "palavrasChave": [],
     "sinonimosBusca": [],
-    "ocasioesSugestivas": [],
+    "ocasioes": [],
     "dataAtualizacao": "2026-12-21"
   },
   {
@@ -108,7 +108,7 @@
     "descricaoEnriquecida": null,
     "palavrasChave": [],
     "sinonimosBusca": [],
-    "ocasioesSugestivas": [],
+    "ocasioes": [],
     "dataAtualizacao": "2026-12-21"
   },
   {
@@ -124,7 +124,7 @@
     "descricaoEnriquecida": null,
     "palavrasChave": [],
     "sinonimosBusca": [],
-    "ocasioesSugestivas": [],
+    "ocasioes": [],
     "dataAtualizacao": "2026-12-21"
   }
 ]
