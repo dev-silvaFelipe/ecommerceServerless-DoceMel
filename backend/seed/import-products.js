@@ -59,7 +59,12 @@ async function importProducts() {
             typeof product.preco !== 'number' ||
             !Number.isFinite(product.preco) ||
             typeof product.imagem !== 'string' ||
-            typeof product.descricao !== 'string'
+            typeof product.descricao !== 'string' ||
+            typeof product.disponivel !== 'boolean' ||
+            !Array.isArray(product.ingredientesConhecidos) ||
+            !product.ingredientesConhecidos.every((ingredient) => typeof ingredient === 'string') ||
+            !['revisar', 'confirmado'].includes(product.ingredientesStatus) ||
+            typeof product.dataAtualizacao !== 'string'
         ) {
             throw new Error(
                 `Dados inválidos no produto: ${product.nome || product.id}`
@@ -84,7 +89,15 @@ async function importProducts() {
                     categoria: product.categoria,
                     preco: product.preco,
                     imagem: product.imagem,
-                    descricao: product.descricao
+                    descricao: product.descricao,
+                    disponivel: product.disponivel,
+                    ingredientesConhecidos: product.ingredientesConhecidos,
+                    ingredientesStatus: product.ingredientesStatus,
+                    descricaoEnriquecida: product.descricaoEnriquecida ?? null,
+                    palavrasChave: product.palavrasChave ?? [],
+                    sinonimosBusca: product.sinonimosBusca ?? [],
+                    ocasioesSugestivas: product.ocasioesSugestivas ?? [],
+                    dataAtualizacao: product.dataAtualizacao
                 }
             })
         );

@@ -5,7 +5,15 @@
     "categoria": "Sorvete",
     "preco": 8.50,
     "imagem": "./images/Anastasia.png",
-    "descricao": "Sorvete cremoso nos sabores tradicionais. Escolha entre nossos sabores irresistíveis."
+    "disponivel": true,
+    "descricao": "Sorvete cremoso. Os sabores disponíveis devem ser consultados na loja.",
+    "ingredientesConhecidos": ["sorvete", "leite", "açúcar", "creme de leite"],
+    "ingredientesStatus": "revisar",
+    "descricaoEnriquecida": null,
+    "palavrasChave": [],
+    "sinonimosBusca": [],
+    "ocasioesSugestivas": [],
+    "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 2,
@@ -13,15 +21,31 @@
     "categoria": "Gelato",
     "preco": 9.90,
     "imagem": "./images/Crepusculo.png",
-    "descricao": "Gelato artesanal com sabor e textura premium e exclusivas, disponiveis limitadamente por temporada."
+    "disponivel": true,
+    "descricao": "Gelato artesanal.",
+    "ingredientesConhecidos": ["leite", "açúcar", "creme de leite"],
+    "ingredientesStatus": "revisar",
+    "descricaoEnriquecida": null,
+    "palavrasChave": [],
+    "sinonimosBusca": [],
+    "ocasioesSugestivas": [],
+    "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 3,
     "nome": "Sundae Tropical",
-    "categoria": "Sundae Tropical",
+    "categoria": "Sundae",
     "preco": 12.90,
     "imagem": "./images/SaladaDeFrutaComSorvete.png",
-    "descricao": "Sundae generoso com Salada de frutas, calda de sorvete, leite condensado e cereja no topo."
+    "disponivel": true,
+    "descricao": "Sundae com salada de frutas, calda de sorvete, leite condensado e cereja no topo.",
+    "ingredientesConhecidos": ["sorvete", "frutas", "calda de sorvete", "leite condensado", "cereja"],
+    "ingredientesStatus": "revisar",
+    "descricaoEnriquecida": null,
+    "palavrasChave": [],
+    "sinonimosBusca": [],
+    "ocasioesSugestivas": [],
+    "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 4,
@@ -29,7 +53,15 @@
     "categoria": "Milkshake",
     "preco": 16.90,
     "imagem": "./images/MIlkshake.jpeg",
-    "descricao": "Milkshake ultra cremoso preparado na hora com sorvete premium e leite gelado. Disponível em diversos sabores."
+    "disponivel": true,
+    "descricao": "Milkshake preparado na hora com sorvete e leite gelado.",
+    "ingredientesConhecidos": ["sorvete", "leite"],
+    "ingredientesStatus": "revisar",
+    "descricaoEnriquecida": null,
+    "palavrasChave": [],
+    "sinonimosBusca": [],
+    "ocasioesSugestivas": [],
+    "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 5,
@@ -37,7 +69,15 @@
     "categoria": "Pote",
     "preco": 32.00,
     "imagem": "./images/Seletos.png",
-    "descricao": "Pote de 2 litros do nosso sorvete artesanal feito com ingredientes selecionados. Perfeito para compartilhar em família."
+    "disponivel": true,
+    "descricao": "Pote artesanal de sorvete com 2 litros.",
+    "ingredientesConhecidos": ["sorvete artesanal", "leite", "açúcar", "creme de leite"],
+    "ingredientesStatus": "revisar",
+    "descricaoEnriquecida": null,
+    "palavrasChave": [],
+    "sinonimosBusca": [],
+    "ocasioesSugestivas": [],
+    "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 6,
@@ -45,7 +85,15 @@
     "categoria": "Picolé",
     "preco": 3.90,
     "imagem": "./images/PicoleComCobertura.png",
-    "descricao": "Picolé trufado de chocolate, com cobertura de chocolate e castanhas para mais crocancia, ideal para os dias quentes."
+    "disponivel": true,
+    "descricao": "Picolé coberto de chocolate com castanhas.",
+    "ingredientesConhecidos": ["chocolate", "cobertura de chocolate", "castanhas"],
+    "ingredientesStatus": "revisar",
+    "descricaoEnriquecida": null,
+    "palavrasChave": [],
+    "sinonimosBusca": [],
+    "ocasioesSugestivas": [],
+    "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 7,
@@ -53,7 +101,15 @@
     "categoria": "Açaí",
     "preco": 22.90,
     "imagem": "./images/Açai.png",
-    "descricao": "Tigela generosa de açaí puro."
+    "disponivel": true,
+    "descricao": "Tigela de açaí.",
+    "ingredientesConhecidos": ["açaí"],
+    "ingredientesStatus": "revisar",
+    "descricaoEnriquecida": null,
+    "palavrasChave": [],
+    "sinonimosBusca": [],
+    "ocasioesSugestivas": [],
+    "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 8,
@@ -61,6 +117,14 @@
     "categoria": "Sobremesa",
     "preco": 24.90,
     "imagem": "./images/BrownieComSorvete.png",
-    "descricao": "Bolo quente de chocolate com calda de chocolate derretida acompanhado de uma bola de sorvete de Ninho. Contraste perfeito de temperaturas."
+    "disponivel": true,
+    "descricao": "Brownie de chocolate acompanhado de sorvete de Ninho.",
+    "ingredientesConhecidos": ["brownie de chocolate", "chocolate", "sorvete de leite Ninho"],
+    "ingredientesStatus": "revisar",
+    "descricaoEnriquecida": null,
+    "palavrasChave": [],
+    "sinonimosBusca": [],
+    "ocasioesSugestivas": [],
+    "dataAtualizacao": "2026-12-21"
   }
 ]
