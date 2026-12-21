@@ -278,3 +278,17 @@ Não execute exclusões destrutivas sem confirmar o que contém dados:
 4. Recursos com `RemovalPolicy.RETAIN` não serão removidos pela stack. Apague-os manualmente no console ou pela CLI somente após confirmar o nome e o ambiente.
 
 Exclusão manual de recursos compartilhados ou produção pode causar perda permanente de dados.
+
+## 11. Limitações e uso de IA
+
+### Limitações conhecidas
+
+- A demonstração depende da disponibilidade da infraestrutura implantada e de contas de usuário válidas.
+- Recursos com `RemovalPolicy.RETAIN` exigem remoção manual e podem continuar gerando custo.
+- O catálogo tem cache em memória na Lambda por até cinco minutos; atualizações no catálogo podem demorar esse período para aparecer em novas instâncias/contenção.
+- O cenário foi desenvolvido para fins acadêmicos e demonstração; políticas de produção, recuperação avançada e testes de carga podem exigir ajustes.
+- A estimativa de custo não substitui a calculadora ou o Cost Explorer da AWS.
+
+### Uso de IA
+
+O projeto do Desafio 1 não utiliza modelos de IA generativa para catálogo, busca ou atendimento. AWS Bedrock não faz parte desta entrega. Ferramentas de apoio usadas no desenvolvimento não alteram o fluxo de dados da aplicação e não substituem a validação humana da infraestrutura e dos testes.
