@@ -1,4 +1,5 @@
 import * as cdk from 'aws-cdk-lib';
+import * as budgets from 'aws-cdk-lib/aws-budgets';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 import * as cloudwatchActions from 'aws-cdk-lib/aws-cloudwatch-actions';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
@@ -31,6 +32,40 @@ export class MonitoringResources {
         endpoint: alertEmail.trim(),
       });
     }
+
+    const configuredBudget = scope.node.tryGetContext('monthlyBudgetUsd');
+    const parsedBudget = Number(configuredBudget);
+    const monthlyBudgetUsd = Number.isFinite(parsedBudget) && parsedBudget > 0 ? parsedBudget : 20;
+    new budgets.CfnBudget(scope, 'MonthlyCostBudget', {
+      budget: {
+        budgetName: 'DoceMel-Monthly-Cost',
+        budgetType: 'COST',
+        timeUnit: 'MONTHLY',
+        budgetLimit: {
+          amount: monthlyBudgetUsd,
+          unit: 'USD',
+        },
+      },
+      notificationsWithSubscribers:
+        typeof alertEmail === 'string' && alertEmail.trim()
+          ? [
+              {
+                notification: {
+                  notificationType: 'ACTUAL',
+                  comparisonOperator: 'GREATER_THAN',
+                  threshold: 80,
+                  thresholdType: 'PERCENTAGE',
+                },
+                subscribers: [
+                  {
+                    subscriptionType: 'EMAIL',
+                    address: alertEmail.trim(),
+                  },
+                ],
+              },
+            ]
+          : undefined,
+    });
 
     new cdk.CfnOutput(scope, 'OperationsAlertTopicArn', {
       value: this.alertTopic.topicArn,
