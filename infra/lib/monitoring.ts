@@ -1,6 +1,8 @@
 import * as cdk from 'aws-cdk-lib';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
+import * as cloudwatchActions from 'aws-cdk-lib/aws-cloudwatch-actions';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as sns from 'aws-cdk-lib/aws-sns';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
 import { Construct } from 'constructs';
 
@@ -14,8 +16,27 @@ export interface MonitoringResourcesProps {
  */
 export class MonitoringResources {
   public readonly alarms: cloudwatch.Alarm[] = [];
+  public readonly alertTopic: sns.Topic;
 
   constructor(scope: Construct, props: MonitoringResourcesProps) {
+    this.alertTopic = new sns.Topic(scope, 'OperationsAlertTopic', {
+      topicName: 'doce-mel-operations-alerts',
+    });
+
+    const alertEmail = scope.node.tryGetContext('alertEmail');
+    if (typeof alertEmail === 'string' && alertEmail.trim()) {
+      new sns.CfnSubscription(scope, 'OperationsAlertEmailSubscription', {
+        topicArn: this.alertTopic.topicArn,
+        protocol: 'email',
+        endpoint: alertEmail.trim(),
+      });
+    }
+
+    new cdk.CfnOutput(scope, 'OperationsAlertTopicArn', {
+      value: this.alertTopic.topicArn,
+      description: 'SNS topic used by CloudWatch alarms',
+    });
+
     for (const item of props.monitoredFunctions) {
       const alarm = new cloudwatch.Alarm(scope, `${item.id}ErrorAlarm`, {
         alarmDescription: item.description,
@@ -29,6 +50,7 @@ export class MonitoringResources {
         treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
       });
 
+      alarm.addAlarmAction(new cloudwatchActions.SnsAction(this.alertTopic));
       this.alarms.push(alarm);
     }
 
@@ -45,6 +67,7 @@ export class MonitoringResources {
         treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
       });
 
+      alarm.addAlarmAction(new cloudwatchActions.SnsAction(this.alertTopic));
       this.alarms.push(alarm);
     }
   }
