@@ -237,3 +237,44 @@ node seed/backfill-order-store-id.js --apply --confirm DOCE_MEL
 ```
 
 Os recursos que contêm dados (tabelas DynamoDB, User Pool, App Client, grupo de funcionários, bucket do site, filas e log de auditoria) usam `RemovalPolicy.RETAIN`. Isso protege os recursos contra exclusão por remoção/substituição da stack; não habilita Point-in-Time Recovery (PITR).
+
+## 10. Operação, alertas e custos
+
+### Alertas CloudWatch e SNS
+
+Os alarmes da stack publicam no tópico SNS `OperationsAlertTopic`. Para criar uma assinatura de e-mail, informe o endereço apenas no momento do deploy:
+
+```bash
+cd infra
+npx cdk deploy -c alertEmail="ENDERECO_DE_EMAIL"
+```
+
+O endereço não precisa ser escrito no código ou no repositório. Confirme a assinatura pelo e-mail recebido da AWS. Para usar outro destino, assine o tópico manualmente no console SNS ou atualize a assinatura durante outro deploy.
+
+### Orçamento AWS
+
+A stack cria um AWS Budget mensal de US$ 20 por padrão. Para alterar o limite ou adicionar o e-mail de alerta:
+
+```bash
+cd infra
+npx cdk deploy -c monthlyBudgetUsd=30 -c alertEmail="ENDERECO_DE_EMAIL"
+```
+
+O orçamento avisa em 80% do gasto real quando há um e-mail configurado. Limites e contatos devem ser revisados pelo administrador da conta AWS.
+
+### Estimativa inicial de custo
+
+Para um ambiente pequeno de demonstração e baixo volume de tráfego, uma estimativa inicial é de aproximadamente US$ 5 a US$ 20 por mês antes de impostos e créditos. Os principais componentes variáveis são CloudFront, API Gateway/Lambda, DynamoDB, Cognito, CloudWatch Logs/SNS, S3 e EventBridge/SQS. Custos podem ultrapassar essa faixa com vídeo transferido pelo CloudFront, alto volume de requisições, logs extensos ou dados retidos.
+
+Esta estimativa não é uma cotação da AWS. Consulte Cost Explorer, o AWS Pricing Calculator e a região utilizada antes de publicar ou usar em produção.
+
+### Remoção controlada dos recursos retidos
+
+Não execute exclusões destrutivas sem confirmar o que contém dados:
+
+1. Faça o backup ou exportação necessário.
+2. Revise recursos criados fora da stack, como dados em DynamoDB, objetos no S3 e grupos/usuários no Cognito.
+3. Execute `npx cdk destroy` apenas no ambiente que pode ser removido.
+4. Recursos com `RemovalPolicy.RETAIN` não serão removidos pela stack. Apague-os manualmente no console ou pela CLI somente após confirmar o nome e o ambiente.
+
+Exclusão manual de recursos compartilhados ou produção pode causar perda permanente de dados.
