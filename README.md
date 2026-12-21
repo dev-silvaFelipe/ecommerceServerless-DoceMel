@@ -298,6 +298,18 @@ node seed/enrich-products-bedrock.js --limit 3 --database
 
 `--dry-run` nunca grava no arquivo ou no banco. A AWS CLI/SDK deve estar autenticado com permissão `bedrock:InvokeModel` e o modelo deve estar habilitado na região configurada.
 
+### Índice vetorial para busca semântica
+
+O script [backend/seed/generate-semantic-index.js](backend/seed/generate-semantic-index.js) gera embeddings dos produtos enriquecidos e de [docs/faq-loja.md](docs/faq-loja.md) com `amazon.titan-embed-text-v2:0` em `us-east-1`.
+
+```powershell
+cd backend
+node seed/generate-semantic-index.js --dry-run
+node seed/generate-semantic-index.js --bucket "<VectorIndexBucketName>"
+```
+
+O bucket específico é criado pela infraestrutura como `VectorIndexBucket`. O objeto é gravado em `semantic-index/catalog-vectors.json`; o bucket não é público. Em `--dry-run`, os embeddings não são enviados ao S3.
+
 ## 11. Limitações e uso de IA
 
 ### Limitações conhecidas

@@ -1,5 +1,7 @@
 import * as cdk from 'aws-cdk-lib';
 import * as apigateway from 'aws-cdk-lib/aws-apigatewayv2';
+import * as s3 from 'aws-cdk-lib/aws-s3';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import { Construct } from 'constructs';
 import { ApiGatewayResources } from './api-gateway';
 import { BasketService } from './basket-service';
@@ -51,6 +53,38 @@ export class InfraStack extends cdk.Stack {
       methods: [apigateway.HttpMethod.GET],
       integrationId: 'GetProductsIntegration',
       handler: getProductsFunction,
+    });
+
+    const vectorIndexBucket = new s3.Bucket(this, 'VectorIndexBucket', {
+      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+      encryption: s3.BucketEncryption.S3_MANAGED,
+      enforceSSL: true,
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+
+    const searchFunction = lambdaFactory.createNodeFunction({
+      id: 'SearchProductsFunction',
+      backendEntry: 'search/index.js',
+      environment: {
+        PRODUCTS_TABLE: this.database.productsTable.tableName,
+        VECTOR_INDEX_BUCKET: vectorIndexBucket.bucketName,
+        VECTOR_INDEX_KEY: 'semantic-index/catalog-vectors.json',
+      },
+    });
+    this.database.productsTable.grantReadData(searchFunction);
+    vectorIndexBucket.grantRead(searchFunction);
+    searchFunction.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['bedrock:InvokeModel'],
+      resources: [
+        `arn:${this.partition}:bedrock:${this.region}::foundation-model/amazon.titan-embed-text-v2:0`,
+      ],
+    }));
+
+    this.apiGateway.addPublicRoute({
+      path: '/api/search',
+      methods: [apigateway.HttpMethod.GET],
+      integrationId: 'SearchProductsIntegration',
+      handler: searchFunction,
     });
 
     // 4. Hospedagem estática S3 privada + CloudFront OAC (/ e /api/*)

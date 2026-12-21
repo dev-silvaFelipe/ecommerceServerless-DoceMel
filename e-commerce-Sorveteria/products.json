@@ -3,128 +3,263 @@
     "id": 1,
     "nome": "Sorvete",
     "categoria": "Sorvete",
-    "preco": 8.50,
+    "preco": 8.5,
     "imagem": "./images/Anastasia.png",
     "disponivel": true,
     "descricao": "Sorvete cremoso. Os sabores disponíveis devem ser consultados na loja.",
-    "ingredientesConhecidos": ["sorvete", "leite", "açúcar", "creme de leite", "água", "emulsificante", "saborizante"],
+    "ingredientesConhecidos": [
+      "sorvete",
+      "leite",
+      "açúcar",
+      "creme de leite",
+      "água",
+      "emulsificante",
+      "saborizante"
+    ],
     "ingredientesStatus": "revisar",
-    "descricaoEnriquecida": null,
-    "palavrasChave": [],
+    "descricaoEnriquecida": "Sorvete cremoso. Os sabores disponíveis devem ser consultados na loja.",
+    "palavrasChave": [
+      "sorvete",
+      "cremoso",
+      "leite",
+      "açúcar",
+      "creme de leite",
+      "água",
+      "emulsificante",
+      "saborizante"
+    ],
     "sinonimosBusca": [],
-    "ocasioes": [],
+    "ocasioes": [
+      "lanche",
+      "sobremesa",
+      "festa"
+    ],
     "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 2,
     "nome": "Gelato",
     "categoria": "Gelato",
-    "preco": 9.90,
+    "preco": 9.9,
     "imagem": "./images/Crepusculo.png",
     "disponivel": true,
     "descricao": "Gelato artesanal.",
-    "ingredientesConhecidos": ["leite", "açúcar", "creme de leite", "emulsificante", "água"],
+    "ingredientesConhecidos": [
+      "leite",
+      "açúcar",
+      "creme de leite",
+      "emulsificante",
+      "água"
+    ],
     "ingredientesStatus": "revisar",
-    "descricaoEnriquecida": null,
-    "palavrasChave": [],
+    "descricaoEnriquecida": "Gelato artesanal com ingredientes em revisão.",
+    "palavrasChave": [
+      "gelato",
+      "artesanal",
+      "leite",
+      "açúcar",
+      "creme de leite"
+    ],
     "sinonimosBusca": [],
-    "ocasioes": [],
+    "ocasioes": [
+      "sobremesa",
+      "lanche",
+      "sobremesa gelada"
+    ],
     "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 3,
     "nome": "Sundae Tropical",
     "categoria": "Sundae",
-    "preco": 12.90,
+    "preco": 12.9,
     "imagem": "./images/SaladaDeFrutaComSorvete.png",
     "disponivel": true,
     "descricao": "Sundae com salada de frutas, calda de sorvete, leite condensado e cereja no topo.",
-    "ingredientesConhecidos": ["sorvete", "maçã", "melancia", "mamão", "melão", "refrigerante de laranja", "manga", "abacaxi", "calda de sorvete", "leite condensado", "cereja"],
+    "ingredientesConhecidos": [
+      "sorvete",
+      "maçã",
+      "melancia",
+      "mamão",
+      "melão",
+      "refrigerante de laranja",
+      "manga",
+      "abacaxi",
+      "calda de sorvete",
+      "leite condensado",
+      "cereja"
+    ],
     "ingredientesStatus": "revisar",
-    "descricaoEnriquecida": null,
-    "palavrasChave": [],
+    "descricaoEnriquecida": "Sundae com salada de frutas, calda de sorvete, leite condensado e cereja no topo.",
+    "palavrasChave": [
+      "sundae",
+      "tropical",
+      "frutas",
+      "calda",
+      "leite condensado",
+      "cereja"
+    ],
     "sinonimosBusca": [],
-    "ocasioes": [],
+    "ocasioes": [
+      "sobremesa",
+      "festa",
+      "jantar especial"
+    ],
     "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 4,
     "nome": "Milkshake Cremoso",
     "categoria": "Milkshake",
-    "preco": 16.90,
+    "preco": 16.9,
     "imagem": "./images/MIlkshake.jpeg",
     "disponivel": true,
     "descricao": "Milkshake preparado na hora com sorvete e leite gelado.",
-    "ingredientesConhecidos": ["sorvete", "leite", "calda de sorvete"],
+    "ingredientesConhecidos": [
+      "sorvete",
+      "leite",
+      "calda de sorvete"
+    ],
     "ingredientesStatus": "revisar",
-    "descricaoEnriquecida": null,
-    "palavrasChave": [],
+    "descricaoEnriquecida": "Milkshake preparado na hora com sorvete e leite gelado.",
+    "palavrasChave": [
+      "milkshake",
+      "cremoso",
+      "sorvete",
+      "leite"
+    ],
     "sinonimosBusca": [],
-    "ocasioes": [],
+    "ocasioes": [
+      "lanche",
+      "sobremesa"
+    ],
     "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 5,
     "nome": "Pote Artesanal 2L",
     "categoria": "Pote",
-    "preco": 32.00,
+    "preco": 32,
     "imagem": "./images/Seletos.png",
     "disponivel": true,
     "descricao": "Pote artesanal de sorvete com 2 litros.",
-    "ingredientesConhecidos": ["sorvete", "leite", "açúcar", "creme de leite", "emulsificante", "água"],
+    "ingredientesConhecidos": [
+      "sorvete",
+      "leite",
+      "açúcar",
+      "creme de leite",
+      "emulsificante",
+      "água"
+    ],
     "ingredientesStatus": "revisar",
-    "descricaoEnriquecida": null,
-    "palavrasChave": [],
+    "descricaoEnriquecida": "Pote artesanal de sorvete com 2 litros. Ingredientes em revisão.",
+    "palavrasChave": [
+      "pote",
+      "artesanal",
+      "sorvete",
+      "2l"
+    ],
     "sinonimosBusca": [],
-    "ocasioes": [],
+    "ocasioes": [
+      "presente",
+      "festa",
+      "lanche"
+    ],
     "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 6,
     "nome": "Picolé Trufado",
     "categoria": "Picolé",
-    "preco": 3.90,
+    "preco": 3.9,
     "imagem": "./images/PicoleComCobertura.png",
     "disponivel": true,
     "descricao": "Picolé coberto de chocolate com castanhas.",
-  "ingredientesConhecidos": ["chocolate", "cobertura de chocolate", "castanhas", "água", "emulsificante", "saborizante", "leite"],
+    "ingredientesConhecidos": [
+      "chocolate",
+      "cobertura de chocolate",
+      "castanhas",
+      "água",
+      "emulsificante",
+      "saborizante",
+      "leite"
+    ],
     "ingredientesStatus": "revisar",
-    "descricaoEnriquecida": null,
-    "palavrasChave": [],
+    "descricaoEnriquecida": "Picolé coberto de chocolate com castanhas.",
+    "palavrasChave": [
+      "picolé",
+      "chocolate",
+      "castanhas",
+      "água",
+      "emulsificante",
+      "saborizante",
+      "leite"
+    ],
     "sinonimosBusca": [],
-    "ocasioes": [],
+    "ocasioes": [
+      "lanche",
+      "sobremesa",
+      "refrigerante"
+    ],
     "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 7,
     "nome": "Açaí na Tigela",
     "categoria": "Açaí",
-    "preco": 22.90,
+    "preco": 22.9,
     "imagem": "./images/Açai.png",
     "disponivel": true,
     "descricao": "Tigela de açaí.",
-    "ingredientesConhecidos": ["açaí", "xarope de guaraná", "água", "açúcar"],
+    "ingredientesConhecidos": [
+      "açaí",
+      "xarope de guaraná",
+      "água",
+      "açúcar"
+    ],
     "ingredientesStatus": "revisar",
-    "descricaoEnriquecida": null,
-    "palavrasChave": [],
+    "descricaoEnriquecida": "Tigela de açaí com ingredientes em revisão.",
+    "palavrasChave": [
+      "açaí",
+      "tigela",
+      "fruta",
+      "açaí na tigela"
+    ],
     "sinonimosBusca": [],
-    "ocasioes": [],
+    "ocasioes": [
+      "cafe",
+      "lanche",
+      "sobremesa"
+    ],
     "dataAtualizacao": "2026-12-21"
   },
   {
     "id": 8,
     "nome": "Brownie com Sorvete",
     "categoria": "Sobremesa",
-    "preco": 24.90,
+    "preco": 24.9,
     "imagem": "./images/BrownieComSorvete.png",
     "disponivel": true,
     "descricao": "Brownie de chocolate acompanhado de sorvete de Ninho.",
-    "ingredientesConhecidos": ["brownie de chocolate", "chocolate derretido", "sorvete de leite Ninho"],
+    "ingredientesConhecidos": [
+      "brownie de chocolate",
+      "chocolate derretido",
+      "sorvete de leite Ninho"
+    ],
     "ingredientesStatus": "revisar",
-    "descricaoEnriquecida": null,
-    "palavrasChave": [],
+    "descricaoEnriquecida": "Brownie de chocolate acompanhado de sorvete de Ninho.",
+    "palavrasChave": [
+      "brownie",
+      "chocolate",
+      "sorvete",
+      "leite ninho"
+    ],
     "sinonimosBusca": [],
-    "ocasioes": [],
+    "ocasioes": [
+      "sobremesa",
+      "lanche",
+      "festa"
+    ],
     "dataAtualizacao": "2026-12-21"
   }
 ]
