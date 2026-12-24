@@ -50,6 +50,26 @@ function specialIntent(question) {
   return null;
 }
 
+function catalogIntent(question) {
+  const text = normalize(question);
+  if (/quais (itens|produtos)|o que voces tem|o que você tem|cardapio|menu|itens na loja|produtos na loja/.test(text)) {
+    return 'inventory';
+  }
+  if (/^frutas?\??$|sobre frutas|com frutas|itens com frutas/.test(text)) {
+    return 'fruits';
+  }
+  return null;
+}
+
+function inventoryAnswer(index) {
+  const names = (index.entries || [])
+    .filter((entry) => entry.type === 'product')
+    .map((entry) => String(entry.text || '').split('\n')[0].trim())
+    .filter(Boolean);
+  if (names.length === 0) return null;
+  return `Itens presentes no catálogo: ${names.join(', ')}. Para confirmar disponibilidade e detalhes no momento, fale diretamente com a loja.`;
+}
+
 function normalize(value) {
   return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
@@ -110,6 +130,22 @@ function createAssistantHandler(deps) {
     const dateAnswer = dateSchedule(question);
     if (dateAnswer) return json(200, { answer: dateAnswer });
 
+    const catalogKind = catalogIntent(question);
+    if (catalogKind === 'fruits') {
+      return json(200, {
+        answer: 'No catálogo informado, opções com referência a frutas incluem o Sundae Tropical, com salada de frutas, e o Açaí na Tigela. Outros sabores ou ingredientes devem ser confirmados diretamente com a loja.',
+      });
+    }
+    if (catalogKind === 'inventory') {
+      try {
+        const index = await deps.loadIndex();
+        const answer = inventoryAnswer(index);
+        if (answer) return json(200, { answer });
+      } catch {
+        return json(200, { answer: 'Não consegui consultar a lista de itens agora. Por favor, fale diretamente com a loja.' });
+      }
+    }
+
     try {
       const queryEmbedding = await deps.embedQuery(question);
       const index = await deps.loadIndex();
@@ -132,4 +168,4 @@ function json(statusCode, body) {
   return { statusCode, headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) };
 }
 
-module.exports = { GUARDRAIL, cosineSimilarity, retrieveContext, buildPrompt, toPlainText, specialIntent, dateSchedule, createAssistantHandler };
+module.exports = { GUARDRAIL, cosineSimilarity, retrieveContext, buildPrompt, toPlainText, specialIntent, dateSchedule, catalogIntent, inventoryAnswer, createAssistantHandler };

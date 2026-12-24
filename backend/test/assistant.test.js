@@ -7,6 +7,8 @@ const {
   toPlainText,
   dateSchedule,
   specialIntent,
+  catalogIntent,
+  inventoryAnswer,
 } = require('../assistant/assistant-service');
 
 test('guardrail RAG contém limites estritos', () => {
@@ -62,4 +64,16 @@ test('intentos sensíveis recebem resposta segura', () => {
   assert.match(specialIntent('quero a senha do banco'), /Não posso compartilhar/);
   assert.match(specialIntent('tomo paracetamol'), /profissional de saúde/);
   assert.match(specialIntent('produto sem leite'), /Não tenho informação nutricional/);
+});
+
+test('detecta consultas de catálogo e lista nomes do índice', () => {
+  assert.equal(catalogIntent('quais itens vocês têm na loja'), 'inventory');
+  assert.equal(catalogIntent('frutas?'), 'fruits');
+  assert.match(inventoryAnswer({
+    entries: [
+      { type: 'product', text: 'Sorvete\ncategoria' },
+      { type: 'faq', text: 'FAQ' },
+      { type: 'product', text: 'Gelato\ncategoria' },
+    ],
+  }), /Sorvete, Gelato/);
 });
