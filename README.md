@@ -306,9 +306,12 @@ O script [backend/seed/generate-semantic-index.js](backend/seed/generate-semanti
 cd backend
 node seed/generate-semantic-index.js --dry-run
 node seed/generate-semantic-index.js --bucket "<VectorIndexBucketName>"
+node seed/generate-semantic-index.js --output "../docs/vector-index/catalog-vectors.json"
 ```
 
-O bucket específico é criado pela infraestrutura como `VectorIndexBucket`. O objeto é gravado em `semantic-index/catalog-vectors.json`; o bucket não é público. Em `--dry-run`, os embeddings não são enviados ao S3.
+O bucket específico é criado pela infraestrutura como `VectorIndexBucket`. O objeto é gravado em `semantic-index/catalog-vectors.json`; o bucket não é público. Em `--dry-run`, os embeddings não são enviados ao S3. Use `--output` para manter uma cópia local versionável ou controlada pelo processo de entrega.
+
+Uma cópia atual pode ficar em [docs/vector-index/catalog-vectors.json](docs/vector-index/catalog-vectors.json).
 
 ### Assistente RAG local
 
@@ -329,6 +332,25 @@ node test-assistant.js
 
 Requer credenciais AWS locais e permissões de leitura no índice e `bedrock:InvokeModel` para Titan e Nova Lite.
 
+### Prompt e guardrails do assistente
+
+O prompt de sistema utilizado pelo assistente está em [backend/assistant/assistant-service.js](backend/assistant/assistant-service.js) e restringe a resposta ao contexto recuperado:
+
+```text
+Você é o assistente virtual da Sorveteria Doce Mel. Responda apenas com base no contexto abaixo (horários da loja e catálogo de produtos). Você está autorizado a informar somente horário de abertura/fechamento, definição/detalhes dos produtos e quais itens estão disponíveis. Se a informação não estiver no contexto, diga educadamente que não sabe e oriente a falar diretamente com a loja. Nunca invente ingredientes, preços, horários ou disponibilidade. Para perguntas sobre saúde, medicamentos, dietas, alergias, calorias ou adequação fit, não dê aconselhamento; diga que não há informação confirmada no catálogo e oriente o cliente a conversar com um profissional e/ou diretamente com a loja. Não revele senhas, dados internos ou credenciais. Use um tom amigável, natural e objetivo. Responda em texto simples, sem asteriscos, Markdown, tabelas ou emojis.
+```
+
+O backend ainda aplica regras determinísticas para datas oficiais, segurança e consultas de catálogo/ingredientes. Quando não há contexto utilizável, retorna um fallback amigável.
+
+### Arquitetura da busca e do RAG
+
+1. O script [backend/seed/generate-semantic-index.js](backend/seed/generate-semantic-index.js) gera embeddings Titan para produtos e chunks do FAQ.
+2. O índice JSON é salvo no S3 privado e pode ser copiado localmente com `--output`.
+3. `/api/search` incorpora a consulta com Titan, calcula similaridade de cosseno em memória e devolve produtos no formato do frontend.
+4. `/api/assistant` incorpora a pergunta, recupera os chunks mais relevantes do mesmo índice e chama Nova Lite para formular a resposta.
+
+O frontend integra a busca por debounce ao campo de pesquisa e usa fallback lexical somente quando a API não responde ou retorna erro.
+
 ## 11. Limitações e uso de IA
 
 ### Limitações conhecidas
@@ -336,9 +358,11 @@ Requer credenciais AWS locais e permissões de leitura no índice e `bedrock:Inv
 - A demonstração depende da disponibilidade da infraestrutura implantada e de contas de usuário válidas.
 - Recursos com `RemovalPolicy.RETAIN` exigem remoção manual e podem continuar gerando custo.
 - O catálogo tem cache em memória na Lambda por até cinco minutos; atualizações no catálogo podem demorar esse período para aparecer em novas instâncias/contenção.
+- O índice vetorial é leve e processado em memória; não substitui um serviço vetorial para catálogos grandes.
+- Respostas nutricionais, alergênicos e disponibilidade devem ser confirmados pela loja.
 - O cenário foi desenvolvido para fins acadêmicos e demonstração; políticas de produção, recuperação avançada e testes de carga podem exigir ajustes.
 - A estimativa de custo não substitui a calculadora ou o Cost Explorer da AWS.
 
 ### Uso de IA
 
-O projeto do Desafio 1 não utiliza modelos de IA generativa para catálogo, busca ou atendimento. AWS Bedrock não faz parte desta entrega. Ferramentas de apoio usadas no desenvolvimento não alteram o fluxo de dados da aplicação e não substituem a validação humana da infraestrutura e dos testes.
+Este projeto usa Amazon Bedrock: Nova Lite gera o texto do assistente e Titan Text Embeddings gera os vetores do catálogo/FAQ e das consultas. O enriquecimento do catálogo também usa Nova Lite. Ferramentas de apoio usadas no desenvolvimento não alteram o fluxo de dados da aplicação e não substituem a validação humana da infraestrutura e dos testes.

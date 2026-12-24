@@ -662,6 +662,30 @@ function filterProducts(query) {
   renderProducts(filtered);
 }
 
+let semanticSearchTimer;
+let semanticSearchRequest = 0;
+
+async function filterProductsSemantically(query) {
+  const normalizedQuery = normalizeText(query);
+  if (!normalizedQuery) {
+    renderProducts(allProducts);
+    return;
+  }
+
+  const requestId = ++semanticSearchRequest;
+  try {
+    const response = await fetch(`/api/search?query=${encodeURIComponent(query.trim())}`);
+    if (!response.ok) throw new Error(`Erro HTTP: ${response.status}`);
+    const products = await response.json();
+    if (requestId !== semanticSearchRequest) return;
+    if (!Array.isArray(products)) throw new Error('Resposta de busca inválida.');
+    renderProducts(products);
+  } catch (error) {
+    console.warn('Busca semântica indisponível; usando busca local.', error);
+    if (requestId === semanticSearchRequest) filterProducts(query);
+  }
+}
+
 function normalizeText(text) {
   return text
     .normalize('NFD')
@@ -1103,7 +1127,10 @@ function showToast(message) {
 
 if (searchInput) {
   searchInput.addEventListener('input', (event) => {
-    filterProducts(event.target.value);
+    clearTimeout(semanticSearchTimer);
+    semanticSearchTimer = setTimeout(() => {
+      filterProductsSemantically(event.target.value);
+    }, 350);
   });
 }
 

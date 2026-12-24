@@ -73,3 +73,5 @@ if count != 1:
     raise SystemExit("JSON-LD block not found")
 
 html_path.write_text(html, encoding="utf-8")
+json_text = block.split(">\n", 1)[1].rsplit("\n  </script>", 1)[0]
+json.loads(json_text)

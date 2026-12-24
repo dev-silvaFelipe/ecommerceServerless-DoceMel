@@ -10,11 +10,12 @@ const CATALOG_PATH = path.resolve(__dirname, '../../e-commerce-Sorveteria/produc
 const FAQ_PATH = path.resolve(__dirname, '../../docs/faq-loja.md');
 
 function parseArgs(argv) {
-  const args = { dryRun: false, bucket: undefined, key: 'semantic-index/catalog-vectors.json' };
+  const args = { dryRun: false, bucket: undefined, key: 'semantic-index/catalog-vectors.json', output: undefined };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--dry-run') args.dryRun = true;
     else if (argv[i] === '--bucket') args.bucket = argv[++i];
     else if (argv[i] === '--key') args.key = argv[++i];
+    else if (argv[i] === '--output') args.output = argv[++i];
     else throw new Error(`Argumento desconhecido: ${argv[i]}`);
   }
   return args;
@@ -106,6 +107,13 @@ async function main() {
 
   const bedrock = new BedrockRuntimeClient({ region: REGION });
   const index = await buildIndex(bedrock);
+
+  if (args.output) {
+    const outputPath = path.resolve(args.output);
+    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+    fs.writeFileSync(outputPath, `${JSON.stringify(index, null, 2)}\n`);
+    console.log(`Índice local salvo em ${outputPath}`);
+  }
 
   if (args.dryRun) {
     console.log(JSON.stringify({
