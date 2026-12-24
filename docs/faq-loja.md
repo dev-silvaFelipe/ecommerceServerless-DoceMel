@@ -4,7 +4,9 @@
 
 - Segunda a sexta: 13:00 às 18:00.
 - Sábado, domingo e feriados: 12:00 às 18:00.
-- Fechado no Natal, Ano Novo e Sexta-feira Santa.
+- Fechado no dia 25 de dezembro (Natal), no dia 1º de janeiro (Ano Novo) e na Sexta-feira Santa.
+- Os dias 24 de dezembro e 31 de dezembro não são feriados por esta regra. Eles seguem o horário normal do dia da semana.
+- Exemplos: 22/12/2026, 23/12/2026 e 24/12/2026 seguem o horário normal de terça, quarta e quinta (13:00 às 18:00); 31/12/2026 é quinta-feira e segue 13:00 às 18:00.
 
 ## O que o assistente pode responder
 

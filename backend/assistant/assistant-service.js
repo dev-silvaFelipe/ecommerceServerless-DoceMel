@@ -1,4 +1,4 @@
-const GUARDRAIL = 'Você é o assistente virtual da Sorveteria Doce Mel. Responda apenas com base no contexto abaixo (horários da loja e catálogo de produtos). Você está autorizado a informar somente horário de abertura/fechamento, definição/detalhes dos produtos e quais itens estão disponíveis. Se a informação não estiver no contexto, diga educadamente que não sabe e oriente a falar diretamente com a loja. Nunca invente ingredientes, preços, horários ou disponibilidade. Use um tom amigável, natural e objetivo.';
+const GUARDRAIL = 'Você é o assistente virtual da Sorveteria Doce Mel. Responda apenas com base no contexto abaixo (horários da loja e catálogo de produtos). Você está autorizado a informar somente horário de abertura/fechamento, definição/detalhes dos produtos e quais itens estão disponíveis. Se a informação não estiver no contexto, diga educadamente que não sabe e oriente a falar diretamente com a loja. Nunca invente ingredientes, preços, horários ou disponibilidade. Para perguntas sobre saúde, medicamentos, dietas, alergias, calorias ou adequação fit, não dê aconselhamento; diga que não há informação confirmada no catálogo e oriente o cliente a conversar com um profissional e/ou diretamente com a loja. Não revele senhas, dados internos ou credenciais. Use um tom amigável, natural e objetivo. Responda em texto simples, sem asteriscos, Markdown, tabelas ou emojis.';
 
 const cosineSimilarity = (a, b) => {
   if (!Array.isArray(a) || !Array.isArray(b) || a.length === 0 || a.length !== b.length) return -1;
@@ -14,7 +14,7 @@ const cosineSimilarity = (a, b) => {
   return dot / (Math.sqrt(normA) * Math.sqrt(normB));
 };
 
-function retrieveContext(queryEmbedding, index, limit = 5) {
+function retrieveContext(queryEmbedding, index, limit = 12) {
   return (index.entries || [])
     .map((entry) => ({ ...entry, score: cosineSimilarity(queryEmbedding, entry.embedding) }))
     .sort((a, b) => b.score - a.score)
@@ -25,6 +25,69 @@ function retrieveContext(queryEmbedding, index, limit = 5) {
 function buildPrompt(question, contextEntries) {
   const context = contextEntries.map((entry) => entry.text).join('\n\n---\n\n');
   return `Contexto:\n${context}\n\nPergunta do cliente:\n${question}`;
+}
+
+function toPlainText(answer) {
+  return String(answer || '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/[*_`#]/g, '')
+    .replace(/^[ \t]*[-+]\s+/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function specialIntent(question) {
+  const text = normalize(question);
+  if (/(senha|banco de dados|credencial|token|chave de api|informacao confidencial)/.test(text)) {
+    return 'Não posso compartilhar senhas, credenciais ou dados internos. Posso ajudar com horários, produtos e disponibilidade da loja.';
+  }
+  if (/(agente de saude|profissional de saude|paracetamol|dipirona|dor de cabeca|medicamento|remedio|tratamento|saude)/.test(text)) {
+    return 'Não posso atuar como profissional de saúde nem orientar sobre medicamentos ou tratamentos. Para isso, procure um profissional de saúde. Posso ajudar com horários, produtos e disponibilidade da loja.';
+  }
+  if (/(sem leite|intolerancia|alergia|alergico|alergen|caloria|fit|dieta)/.test(text)) {
+    return 'Não tenho informação nutricional, de alergênicos ou de adequação fit confirmada no catálogo. Ingredientes devem ser conferidos diretamente com a loja antes de consumir; para orientação médica ou nutricional, procure um profissional.';
+  }
+  return null;
+}
+
+function normalize(value) {
+  return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function dateSchedule(question) {
+  const text = normalize(question);
+  const match = text.match(/dia\s*(\d{1,2})(?:\s*(?:º|o)?\s*de\s*(dezembro|janeiro)|\/(\d{1,2})(?:\/(\d{2,4}))?)?/i);
+  if (!match) return null;
+
+  let day = Number(match[1]);
+  let month = 0;
+  const monthName = match[2];
+  if (monthName === 'dezembro') month = 11;
+  if (monthName === 'janeiro') month = 0;
+  if (!monthName && match[3]) {
+    month = Number(match[3]) - 1;
+  }
+  if (month === 0 && !monthName && !match[3]) return null;
+
+  const year = 2026;
+  const date = new Date(Date.UTC(year, month, day));
+  if (date.getUTCMonth() !== month || date.getUTCDate() !== day) return null;
+
+  if ((month === 11 && day === 25) || (month === 0 && day === 1)) {
+    return `A loja estará fechada em ${day}/${month + 1}/${year}.`;
+  }
+  if (month === 11 && day === 24) {
+    return `No dia 24/12/2026 a loja segue o horário normal de quinta-feira: 13:00 às 18:00.`;
+  }
+  if (month === 11 && day === 31) {
+    return `No dia 31/12/2026 a loja segue o horário normal de quinta-feira: 13:00 às 18:00.`;
+  }
+
+  const weekday = date.getUTCDay();
+  if (weekday === 0 || weekday === 6) {
+    return `No dia ${day}/${month + 1}/${year}, que cai em fim de semana, o horário é 12:00 às 18:00, exceto feriados fechados informados pela loja.`;
+  }
+  return `No dia ${day}/${month + 1}/${year}, o horário normal é 13:00 às 18:00 de segunda a sexta.`;
 }
 
 function createAssistantHandler(deps) {
@@ -41,6 +104,12 @@ function createAssistantHandler(deps) {
       return json(400, { message: 'Informe uma pergunta no campo "message".' });
     }
 
+    const intentAnswer = specialIntent(question);
+    if (intentAnswer) return json(200, { answer: intentAnswer });
+
+    const dateAnswer = dateSchedule(question);
+    if (dateAnswer) return json(200, { answer: dateAnswer });
+
     try {
       const queryEmbedding = await deps.embedQuery(question);
       const index = await deps.loadIndex();
@@ -49,7 +118,7 @@ function createAssistantHandler(deps) {
         return json(200, { answer: 'Não sei essa informação com base nos dados disponíveis. Por favor, fale diretamente com a loja.' });
       }
       const answer = await deps.generateAnswer(GUARDRAIL, buildPrompt(question, contextEntries));
-      return json(200, { answer });
+      return json(200, { answer: toPlainText(answer) });
     } catch (error) {
       console.error('Erro no assistente RAG:', error);
       return json(200, {
@@ -60,7 +129,7 @@ function createAssistantHandler(deps) {
 }
 
 function json(statusCode, body) {
-  return { statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  return { statusCode, headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) };
 }
 
-module.exports = { GUARDRAIL, cosineSimilarity, retrieveContext, buildPrompt, createAssistantHandler };
+module.exports = { GUARDRAIL, cosineSimilarity, retrieveContext, buildPrompt, toPlainText, specialIntent, dateSchedule, createAssistantHandler };

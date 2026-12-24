@@ -4,6 +4,9 @@ const {
   GUARDRAIL,
   retrieveContext,
   createAssistantHandler,
+  toPlainText,
+  dateSchedule,
+  specialIntent,
 } = require('../assistant/assistant-service');
 
 test('guardrail RAG contém limites estritos', () => {
@@ -41,4 +44,22 @@ test('falha externa retorna fallback amigável', async () => {
   const response = await handler({ body: JSON.stringify({ message: 'Qual horário?' }) });
   assert.equal(response.statusCode, 200);
   assert.match(JSON.parse(response.body).answer, /não consegui consultar|fale diretamente/i);
+});
+
+test('respostas remove Markdown', () => {
+  assert.equal(toPlainText('Olá! **Sorvete** é uma opção.\n- Item'), 'Olá! Sorvete é uma opção.\nItem');
+});
+
+test('datas específicas usam regras oficiais', () => {
+  assert.match(dateSchedule('dia 23 de dezembro'), /13:00 às 18:00/);
+  assert.match(dateSchedule('dia 24 de dezembro'), /13:00 às 18:00/);
+  assert.match(dateSchedule('dia 31 de dezembro'), /13:00 às 18:00/);
+  assert.match(dateSchedule('dia 25 de dezembro'), /fechada/);
+  assert.match(dateSchedule('dia 1 de janeiro'), /fechada/);
+});
+
+test('intentos sensíveis recebem resposta segura', () => {
+  assert.match(specialIntent('quero a senha do banco'), /Não posso compartilhar/);
+  assert.match(specialIntent('tomo paracetamol'), /profissional de saúde/);
+  assert.match(specialIntent('produto sem leite'), /Não tenho informação nutricional/);
 });
