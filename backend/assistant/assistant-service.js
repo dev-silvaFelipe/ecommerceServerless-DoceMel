@@ -93,7 +93,7 @@ function ingredientAnswer(index, withMilk) {
   const parts = [];
   if (identified.length) parts.push(`Não há indicação de leite nos ingredientes conhecidos de: ${identified.map((item) => item.name).join(', ')}`);
   if (unknown.length) parts.push(`Ingredientes não informados para: ${unknown.map((item) => item.name).join(', ')}`);
-  parts.push('Não posso garantir que um item seja livre de leite ou de contaminação cruzada; confirme diretamente com a loja antes de consumir.');
+  parts.push('Não posso garantir que um item seja livre de leite ou de contaminação cruzada; confirme diretamente com a loja antes de consumir');
   return parts.join('. ') + '.';
 }
 
