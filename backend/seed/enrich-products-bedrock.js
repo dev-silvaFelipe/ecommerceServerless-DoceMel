@@ -96,8 +96,7 @@ function buildPrompt(product) {
     'Você é um assistente de enriquecimento de catálogo.',
     'Use SOMENTE os dados fornecidos abaixo.',
     'É proibido inventar ingredientes, alergênicos, composição, características nutricionais ou informações não listadas.',
-    'Não confirme ingredientes quando o campo estiver vazio ou marcado para revisão.',
-    'Não use frases que apresentem os dados como confirmados pela loja quando estiverem marcados como revisar.',
+    'Não confirme ingredientes quando o campo estiver vazio.',
     'Use descrições secas e literais. Não use clichês promocionais, marketing exagerado ou a expressão "ingredientes selecionados".',
     'Escreva palavrasChave e ocasioes em letras minúsculas.',
     'Para palavrasChave, use termos curtos e relevantes ao nome, categoria e dados fornecidos.',
@@ -110,7 +109,6 @@ function buildPrompt(product) {
       preco: product.preco,
       descricao: product.descricao,
       ingredientesConhecidos: ingredients,
-      ingredientesStatus: product.ingredientesStatus,
     }),
   ].join('\n');
 }

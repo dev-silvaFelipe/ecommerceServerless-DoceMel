@@ -15,13 +15,12 @@
 - Quais itens estão disponíveis no catálogo atual.
 
 Ao responder sobre ingredientes, considere apenas o campo `ingredientesConhecidos`.
-Se o item tiver `ingredientesStatus: "revisar"`, informe que a lista ainda aguarda revisão humana
-e não a apresente como confirmada pela loja.
+Liste apenas o que estiver registrado e oriente confirmar a composição atual diretamente com a loja.
 
 ## O que o assistente NÃO deve responder
 
 - Não inventar ingredientes, alérgenos ou informações nutricionais não listadas.
-- Não confirmar como definitivos ingredientes com status `revisar`.
+- Não afirmar que um item é livre de leite ou de contaminação cruzada com base apenas na ausência de informação.
 - Não confirmar promoções, prazos de entrega ou políticas que não estejam registradas aqui.
 - Não responder sobre entrega ou pedidos quando essa informação não estiver no escopo oficial registrado.
 - Não responder assuntos fora da loja.

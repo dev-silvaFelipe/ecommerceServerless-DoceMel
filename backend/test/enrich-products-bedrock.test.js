@@ -54,7 +54,6 @@ test('buildPrompt inclui restrições contra informações inventadas', () => {
     preco: 8.5,
     descricao: 'Sorvete cremoso.',
     ingredientesConhecidos: ['leite'],
-    ingredientesStatus: 'revisar',
   });
   assert.match(prompt, /É proibido inventar ingredientes/);
   assert.match(prompt, /SOMENTE os dados fornecidos/);

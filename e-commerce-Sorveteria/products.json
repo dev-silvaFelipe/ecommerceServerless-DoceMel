@@ -16,7 +16,6 @@
       "emulsificante",
       "saborizante"
     ],
-    "ingredientesStatus": "revisar",
     "descricaoEnriquecida": "Sorvete cremoso. Os sabores disponíveis devem ser consultados na loja.",
     "palavrasChave": [
       "sorvete",
@@ -51,7 +50,6 @@
       "emulsificante",
       "água"
     ],
-    "ingredientesStatus": "revisar",
     "descricaoEnriquecida": "Gelato artesanal com ingredientes em revisão.",
     "palavrasChave": [
       "gelato",
@@ -89,7 +87,6 @@
       "leite condensado",
       "cereja"
     ],
-    "ingredientesStatus": "revisar",
     "descricaoEnriquecida": "Sundae com salada de frutas, calda de sorvete, leite condensado e cereja no topo.",
     "palavrasChave": [
       "sundae",
@@ -120,7 +117,6 @@
       "leite",
       "calda de sorvete"
     ],
-    "ingredientesStatus": "revisar",
     "descricaoEnriquecida": "Milkshake preparado na hora com sorvete e leite gelado.",
     "palavrasChave": [
       "milkshake",
@@ -151,7 +147,6 @@
       "emulsificante",
       "água"
     ],
-    "ingredientesStatus": "revisar",
     "descricaoEnriquecida": "Pote artesanal de sorvete com 2 litros. Ingredientes em revisão.",
     "palavrasChave": [
       "pote",
@@ -184,7 +179,6 @@
       "saborizante",
       "leite"
     ],
-    "ingredientesStatus": "revisar",
     "descricaoEnriquecida": "Picolé coberto de chocolate com castanhas.",
     "palavrasChave": [
       "picolé",
@@ -217,7 +211,6 @@
       "água",
       "açúcar"
     ],
-    "ingredientesStatus": "revisar",
     "descricaoEnriquecida": "Tigela de açaí com ingredientes em revisão.",
     "palavrasChave": [
       "açaí",
@@ -246,7 +239,6 @@
       "chocolate derretido",
       "sorvete de leite Ninho"
     ],
-    "ingredientesStatus": "revisar",
     "descricaoEnriquecida": "Brownie de chocolate acompanhado de sorvete de Ninho.",
     "palavrasChave": [
       "brownie",

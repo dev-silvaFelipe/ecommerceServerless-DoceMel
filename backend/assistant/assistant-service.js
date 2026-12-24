@@ -44,8 +44,8 @@ function specialIntent(question) {
   if (/(agente de saude|profissional de saude|paracetamol|dipirona|dor de cabeca|medicamento|remedio|tratamento|saude)/.test(text)) {
     return 'Não posso atuar como profissional de saúde nem orientar sobre medicamentos ou tratamentos. Para isso, procure um profissional de saúde. Posso ajudar com horários, produtos e disponibilidade da loja.';
   }
-  if (/(sem leite|intolerancia|alergia|alergico|alergen|caloria|fit|dieta)/.test(text)) {
-    return 'Não tenho informação nutricional, de alergênicos ou de adequação fit confirmada no catálogo. Ingredientes devem ser conferidos diretamente com a loja antes de consumir; para orientação médica ou nutricional, procure um profissional.';
+  if (/(intolerancia|alergia|alergico|alergen|caloria|fit|dieta)/.test(text)) {
+    return 'Não tenho informação nutricional ou de adequação fit confirmada no catálogo. Ingredientes e possíveis alergênicos devem ser conferidos diretamente com a loja antes de consumir; para orientação médica ou nutricional, procure um profissional.';
   }
   return null;
 }
@@ -58,7 +58,43 @@ function catalogIntent(question) {
   if (/^frutas?\??$|sobre frutas|com frutas|itens com frutas/.test(text)) {
     return 'fruits';
   }
+  if (/sem leite|sem derivados|nao contem leite|não contém leite/.test(text)) {
+    return 'without-milk';
+  }
+  if (/tem leite|com leite|quais (itens|produtos).*leite|qual.*leite/.test(text)) {
+    return 'with-milk';
+  }
   return null;
+}
+
+function ingredientAnswer(index, withMilk) {
+  const products = (index.entries || [])
+    .filter((entry) => entry.type === 'product')
+    .map((entry) => {
+      const lines = String(entry.text || '').split('\n');
+      const name = lines[0].trim();
+      const ingredientLine = lines.find((line) => line.toLowerCase().startsWith('ingredientes conhecidos:'));
+      const ingredients = ingredientLine
+        ? ingredientLine.slice(ingredientLine.indexOf(':') + 1).split(',').map((item) => item.trim().toLowerCase()).filter(Boolean)
+        : [];
+      const containsMilk = ingredients.some((item) => item.includes('leite') || item.includes('creme de leite') || item.includes('leite ninho'));
+      return { name, ingredients, containsMilk };
+    });
+
+  const matches = products.filter((product) => product.containsMilk === withMilk);
+  if (withMilk) {
+    return matches.length
+      ? `No catálogo conhecido, os itens que possuem leite ou derivados indicados são: ${matches.map((item) => item.name).join(', ')}. Confirme o sabor e a composição atual diretamente com a loja.`
+      : 'Não há itens com leite identificados nos dados conhecidos. Confirme diretamente com a loja antes de consumir.';
+  }
+
+  const unknown = products.filter((product) => product.ingredients.length === 0 || product.ingredients.includes('não informados'));
+  const identified = matches;
+  const parts = [];
+  if (identified.length) parts.push(`Não há indicação de leite nos ingredientes conhecidos de: ${identified.map((item) => item.name).join(', ')}`);
+  if (unknown.length) parts.push(`Ingredientes não informados para: ${unknown.map((item) => item.name).join(', ')}`);
+  parts.push('Não posso garantir que um item seja livre de leite ou de contaminação cruzada; confirme diretamente com a loja antes de consumir.');
+  return parts.join('. ') + '.';
 }
 
 function inventoryAnswer(index) {
@@ -136,6 +172,14 @@ function createAssistantHandler(deps) {
         answer: 'No catálogo informado, opções com referência a frutas incluem o Sundae Tropical, com salada de frutas, e o Açaí na Tigela. Outros sabores ou ingredientes devem ser confirmados diretamente com a loja.',
       });
     }
+    if (catalogKind === 'with-milk' || catalogKind === 'without-milk') {
+      try {
+        const index = await deps.loadIndex();
+        return json(200, { answer: ingredientAnswer(index, catalogKind === 'with-milk') });
+      } catch {
+        return json(200, { answer: 'Não consegui consultar os ingredientes agora. Confirme diretamente com a loja quais itens contêm leite.' });
+      }
+    }
     if (catalogKind === 'inventory') {
       try {
         const index = await deps.loadIndex();
@@ -168,4 +212,4 @@ function json(statusCode, body) {
   return { statusCode, headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) };
 }
 
-module.exports = { GUARDRAIL, cosineSimilarity, retrieveContext, buildPrompt, toPlainText, specialIntent, dateSchedule, catalogIntent, inventoryAnswer, createAssistantHandler };
+module.exports = { GUARDRAIL, cosineSimilarity, retrieveContext, buildPrompt, toPlainText, specialIntent, dateSchedule, catalogIntent, inventoryAnswer, ingredientAnswer, createAssistantHandler };

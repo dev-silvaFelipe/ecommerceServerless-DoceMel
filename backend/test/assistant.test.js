@@ -9,6 +9,7 @@ const {
   specialIntent,
   catalogIntent,
   inventoryAnswer,
+  ingredientAnswer,
 } = require('../assistant/assistant-service');
 
 test('guardrail RAG contém limites estritos', () => {
@@ -63,7 +64,7 @@ test('datas específicas usam regras oficiais', () => {
 test('intentos sensíveis recebem resposta segura', () => {
   assert.match(specialIntent('quero a senha do banco'), /Não posso compartilhar/);
   assert.match(specialIntent('tomo paracetamol'), /profissional de saúde/);
-  assert.match(specialIntent('produto sem leite'), /Não tenho informação nutricional/);
+  assert.equal(specialIntent('produto sem leite'), null);
 });
 
 test('detecta consultas de catálogo e lista nomes do índice', () => {
@@ -76,4 +77,16 @@ test('detecta consultas de catálogo e lista nomes do índice', () => {
       { type: 'product', text: 'Gelato\ncategoria' },
     ],
   }), /Sorvete, Gelato/);
+});
+
+test('responde leite com cautela', () => {
+  const index = {
+    entries: [
+      { type: 'product', text: 'Sorvete\nIngredientes conhecidos: leite, açúcar\n' },
+      { type: 'product', text: 'Picolé\nIngredientes conhecidos: chocolate, água\n' },
+    ],
+  };
+  assert.match(ingredientAnswer(index, true), /Sorvete/);
+  assert.match(ingredientAnswer(index, false), /Não há indicação de leite.*Picolé/);
+  assert.match(ingredientAnswer(index, false), /não posso garantir/i);
 });

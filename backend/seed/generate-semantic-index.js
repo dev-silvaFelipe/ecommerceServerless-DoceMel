@@ -47,7 +47,6 @@ function productText(product) {
     product.descricaoEnriquecida || product.descricao,
     `Disponibilidade: ${product.disponivel ? 'disponível no catálogo' : 'indisponível no catálogo'}`,
     `Ingredientes conhecidos: ${(product.ingredientesConhecidos || []).join(', ') || 'não informados'}`,
-    `Status dos ingredientes: ${product.ingredientesStatus || 'não informado'}`,
     (product.palavrasChave || []).join(', '),
     (product.ocasioes || []).join(', '),
   ].filter(Boolean).join('\n');

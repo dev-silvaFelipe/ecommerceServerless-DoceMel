@@ -42,7 +42,7 @@ python scripts/generate-geo-jsonld.py
 ## Observacoes
 
 - A disponibilidade no JSON-LD deve continuar vindo do campo `disponivel`.
-- Ingredientes com `ingredientesStatus: "revisar"` nao devem ser publicados como afirmacoes definitivas.
+- Ingredientes conhecidos devem ser publicados apenas a partir dos dados revisados e a composicao atual deve ser confirmada com a loja.
 - O JSON-LD nao substitui a revisao humana do catalogo.
 - O conteudo deve ser atualizado junto ao catalogo para evitar divergencias entre HTML, API e dados estruturados.
 
