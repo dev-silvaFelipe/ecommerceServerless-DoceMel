@@ -52,17 +52,17 @@ function specialIntent(question) {
 
 function catalogIntent(question) {
   const text = normalize(question);
-  if (/quais (itens|produtos)|o que voces tem|o que você tem|cardapio|menu|itens na loja|produtos na loja/.test(text)) {
-    return 'inventory';
-  }
-  if (/^frutas?\??$|sobre frutas|com frutas|itens com frutas/.test(text)) {
-    return 'fruits';
-  }
   if (/sem leite|sem derivados|nao contem leite|não contém leite/.test(text)) {
     return 'without-milk';
   }
   if (/tem leite|com leite|quais (itens|produtos).*leite|qual.*leite/.test(text)) {
     return 'with-milk';
+  }
+  if (/quais (itens|produtos)|o que voces tem|o que você tem|cardapio|menu|itens na loja|produtos na loja/.test(text)) {
+    return 'inventory';
+  }
+  if (/^frutas?\??$|sobre frutas|com frutas|itens com frutas/.test(text)) {
+    return 'fruits';
   }
   return null;
 }

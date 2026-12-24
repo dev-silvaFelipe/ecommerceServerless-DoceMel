@@ -70,6 +70,8 @@ test('intentos sensíveis recebem resposta segura', () => {
 test('detecta consultas de catálogo e lista nomes do índice', () => {
   assert.equal(catalogIntent('quais itens vocês têm na loja'), 'inventory');
   assert.equal(catalogIntent('frutas?'), 'fruits');
+  assert.equal(catalogIntent('tem leite em quais itens'), 'with-milk');
+  assert.equal(catalogIntent('algum item sem leite'), 'without-milk');
   assert.match(inventoryAnswer({
     entries: [
       { type: 'product', text: 'Sorvete\ncategoria' },
