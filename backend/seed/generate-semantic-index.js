@@ -98,7 +98,7 @@ async function buildIndex(bedrockClient) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  if (!args.dryRun && (!args.bucket || !process.env.VECTOR_INDEX_BUCKET)) {
+  if (!args.dryRun && !args.bucket && !process.env.VECTOR_INDEX_BUCKET) {
     throw new Error('Use --dry-run ou informe --bucket (ou VECTOR_INDEX_BUCKET).');
   }
 

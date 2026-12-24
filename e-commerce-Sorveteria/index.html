@@ -16,149 +16,209 @@
       "@context": "https://schema.org",
       "@graph": [
         {
+          "@type": "Store",
+          "@id": "./index.html#store",
+          "name": "Doce Mel",
+          "description": "Sorveteria Doce Mel.",
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday"
+              ],
+              "opens": "13:00",
+              "closes": "18:00"
+            },
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": [
+                "Saturday",
+                "Sunday"
+              ],
+              "opens": "12:00",
+              "closes": "18:00"
+            }
+          ]
+        },
+        {
           "@type": "Product",
+          "@id": "./index.html#product-1",
           "name": "Sorvete",
-          "sku": "1",
-          "brand": { "@type": "Brand", "name": "Doce Mel" },
-          "image": "./images/Anastasia.png",
-          "description": "Sorvete cremoso nos sabores tradicionais. Escolha entre nossos sabores irresistíveis.",
           "category": "Sorvete",
+          "description": "Sorvete cremoso. Os sabores disponíveis devem ser consultados na loja.",
+          "image": "./images/Anastasia.png",
+          "sku": "1",
+          "brand": {
+            "@type": "Brand",
+            "name": "Doce Mel"
+          },
           "offers": {
             "@type": "Offer",
             "url": "./index.html",
             "price": "8.50",
             "priceCurrency": "BRL",
+            "availability": "https://schema.org/InStock",
             "itemCondition": "https://schema.org/NewCondition"
-          }
+          },
+          "keywords": "sorvete, cremoso, leite, açúcar, creme de leite, água, emulsificante, saborizante"
         },
         {
           "@type": "Product",
+          "@id": "./index.html#product-2",
           "name": "Gelato",
-          "sku": "2",
-          "brand": { "@type": "Brand", "name": "Doce Mel" },
-          "image": "./images/Crepusculo.png",
-          "description": "Gelato artesanal com sabor e textura premium e exclusivas, disponiveis limitadamente por temporada.",
           "category": "Gelato",
+          "description": "Gelato artesanal com ingredientes em revisão.",
+          "image": "./images/Crepusculo.png",
+          "sku": "2",
+          "brand": {
+            "@type": "Brand",
+            "name": "Doce Mel"
+          },
           "offers": {
             "@type": "Offer",
             "url": "./index.html",
             "price": "9.90",
             "priceCurrency": "BRL",
+            "availability": "https://schema.org/InStock",
             "itemCondition": "https://schema.org/NewCondition"
-          }
+          },
+          "keywords": "gelato, artesanal, leite, açúcar, creme de leite"
         },
         {
           "@type": "Product",
+          "@id": "./index.html#product-3",
           "name": "Sundae Tropical",
-          "sku": "3",
-          "brand": { "@type": "Brand", "name": "Doce Mel" },
+          "category": "Sundae",
+          "description": "Sundae com salada de frutas, calda de sorvete, leite condensado e cereja no topo.",
           "image": "./images/SaladaDeFrutaComSorvete.png",
-          "description": "Sundae generoso com Salada de frutas, calda de sorvete, leite condensado e cereja no topo.",
-          "category": "Sundae Tropical",
+          "sku": "3",
+          "brand": {
+            "@type": "Brand",
+            "name": "Doce Mel"
+          },
           "offers": {
             "@type": "Offer",
             "url": "./index.html",
             "price": "12.90",
             "priceCurrency": "BRL",
+            "availability": "https://schema.org/InStock",
             "itemCondition": "https://schema.org/NewCondition"
-          }
+          },
+          "keywords": "sundae, tropical, frutas, calda, leite condensado, cereja"
         },
         {
           "@type": "Product",
+          "@id": "./index.html#product-4",
           "name": "Milkshake Cremoso",
-          "sku": "4",
-          "brand": { "@type": "Brand", "name": "Doce Mel" },
-          "image": "./images/MIlkshake.jpeg",
-          "description": "Milkshake ultra cremoso preparado na hora com sorvete premium e leite gelado. Disponível em diversos sabores.",
           "category": "Milkshake",
+          "description": "Milkshake preparado na hora com sorvete e leite gelado.",
+          "image": "./images/MIlkshake.jpeg",
+          "sku": "4",
+          "brand": {
+            "@type": "Brand",
+            "name": "Doce Mel"
+          },
           "offers": {
             "@type": "Offer",
             "url": "./index.html",
             "price": "16.90",
             "priceCurrency": "BRL",
+            "availability": "https://schema.org/InStock",
             "itemCondition": "https://schema.org/NewCondition"
-          }
+          },
+          "keywords": "milkshake, cremoso, sorvete, leite"
         },
         {
           "@type": "Product",
+          "@id": "./index.html#product-5",
           "name": "Pote Artesanal 2L",
-          "sku": "5",
-          "brand": { "@type": "Brand", "name": "Doce Mel" },
-          "image": "./images/Seletos.png",
-          "description": "Pote de 2 litros do nosso sorvete artesanal feito com ingredientes selecionados. Perfeito para compartilhar em família.",
           "category": "Pote",
+          "description": "Pote artesanal de sorvete com 2 litros. Ingredientes em revisão.",
+          "image": "./images/Seletos.png",
+          "sku": "5",
+          "brand": {
+            "@type": "Brand",
+            "name": "Doce Mel"
+          },
           "offers": {
             "@type": "Offer",
             "url": "./index.html",
             "price": "32.00",
             "priceCurrency": "BRL",
+            "availability": "https://schema.org/InStock",
             "itemCondition": "https://schema.org/NewCondition"
-          }
+          },
+          "keywords": "pote, artesanal, sorvete, 2l"
         },
         {
           "@type": "Product",
+          "@id": "./index.html#product-6",
           "name": "Picolé Trufado",
-          "sku": "6",
-          "brand": { "@type": "Brand", "name": "Doce Mel" },
-          "image": "./images/PicoleComCobertura.png",
-          "description": "Picolé trufado de chocolate, com cobertura de chocolate e castanhas para mais crocancia, ideal para os dias quentes.",
           "category": "Picolé",
+          "description": "Picolé coberto de chocolate com castanhas.",
+          "image": "./images/PicoleComCobertura.png",
+          "sku": "6",
+          "brand": {
+            "@type": "Brand",
+            "name": "Doce Mel"
+          },
           "offers": {
             "@type": "Offer",
             "url": "./index.html",
             "price": "3.90",
             "priceCurrency": "BRL",
+            "availability": "https://schema.org/InStock",
             "itemCondition": "https://schema.org/NewCondition"
-          }
+          },
+          "keywords": "picolé, chocolate, castanhas, água, emulsificante, saborizante, leite"
         },
         {
           "@type": "Product",
+          "@id": "./index.html#product-7",
           "name": "Açaí na Tigela",
-          "sku": "7",
-          "brand": { "@type": "Brand", "name": "Doce Mel" },
-          "image": "./images/Açai.png",
-          "description": "Tigela generosa de açaí puro.",
           "category": "Açaí",
+          "description": "Tigela de açaí com ingredientes em revisão.",
+          "image": "./images/Açai.png",
+          "sku": "7",
+          "brand": {
+            "@type": "Brand",
+            "name": "Doce Mel"
+          },
           "offers": {
             "@type": "Offer",
             "url": "./index.html",
             "price": "22.90",
             "priceCurrency": "BRL",
+            "availability": "https://schema.org/InStock",
             "itemCondition": "https://schema.org/NewCondition"
-          }
+          },
+          "keywords": "açaí, tigela, fruta, açaí na tigela"
         },
         {
           "@type": "Product",
+          "@id": "./index.html#product-8",
           "name": "Brownie com Sorvete",
-          "sku": "8",
-          "brand": { "@type": "Brand", "name": "Doce Mel" },
-          "image": "./images/BrownieComSorvete.png",
-          "description": "Bolo quente de chocolate com calda de chocolate derretida, acompanhado de uma bola de sorvete de Ninho.",
           "category": "Sobremesa",
-          "additionalProperty": [
-            {
-              "@type": "PropertyValue",
-              "name": "Base",
-              "value": "Bolo de chocolate"
-            },
-            {
-              "@type": "PropertyValue",
-              "name": "Calda",
-              "value": "Chocolate derretido"
-            },
-            {
-              "@type": "PropertyValue",
-              "name": "Acompanhamento",
-              "value": "Uma bola de sorvete de Ninho"
-            }
-          ],
+          "description": "Brownie de chocolate acompanhado de sorvete de Ninho.",
+          "image": "./images/BrownieComSorvete.png",
+          "sku": "8",
+          "brand": {
+            "@type": "Brand",
+            "name": "Doce Mel"
+          },
           "offers": {
             "@type": "Offer",
             "url": "./index.html",
             "price": "24.90",
             "priceCurrency": "BRL",
+            "availability": "https://schema.org/InStock",
             "itemCondition": "https://schema.org/NewCondition"
-          }
+          },
+          "keywords": "brownie, chocolate, sorvete, leite ninho"
         }
       ]
     }

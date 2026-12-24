@@ -63,8 +63,6 @@ export class FrontendHostingResources {
         }),
       ],
       destinationBucket: this.websiteBucket,
-      distribution: this.distribution,
-      distributionPaths: ['/*'],
       retainOnDelete: true,
     });
   }
