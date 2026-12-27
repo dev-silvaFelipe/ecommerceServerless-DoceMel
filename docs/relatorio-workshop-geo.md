@@ -45,3 +45,17 @@ python scripts/generate-geo-jsonld.py
 - Ingredientes e informações nutricionais exigem confirmação da loja.
 - A busca semântica depende do índice vetorial atualizado e das permissões Bedrock/S3.
 - Validação visual do chat pode exigir atualização pública do frontend; a publicação depende das políticas de CloudFront da organização.
+
+## Atualização — llms.txt, robots e sitemap (antes/depois)
+
+Antes: catálogo enriquecido e JSON-LD Store/Product na página inicial, mas sem `llms.txt`, sem sitemap e com `robots.txt` genérico, sem menção explícita a crawlers de IA.
+
+Depois (arquivos no frontend, aguardando deploy para ir ao ar):
+
+- `e-commerce-Sorveteria/llms.txt`: resumo da loja para agentes de IA, com horários, link do catálogo em JSON e lista de produtos/preços gerada a partir de `products.json` (sem inventar ingredientes ou disponibilidade).
+- `e-commerce-Sorveteria/robots.txt`: libera explicitamente GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-Web, PerplexityBot, Google-Extended e CCBot no catálogo público, mantendo painel e autenticação bloqueados; referencia o sitemap.
+- `e-commerce-Sorveteria/sitemap.xml`: página principal, página "como fiz", `products.json` e `llms.txt`.
+
+Como validar após o deploy: acessar `/llms.txt`, `/robots.txt` e `/sitemap.xml` na URL da loja; testar o JSON-LD no Rich Results Test do Google; perguntar a um agente de IA com navegação por sorveterias/produtos da Doce Mel e conferir se preços e horários citados batem com o catálogo.
+
+Limitação honesta: GEO aumenta a chance de ser encontrado/citado por agentes, mas não garante citação; preços e disponibilidade continuam tendo o catálogo da loja como fonte autoritativa.
