@@ -366,3 +366,7 @@ O frontend integra a busca por debounce ao campo de pesquisa e usa fallback lexi
 ### Uso de IA
 
 Este projeto usa Amazon Bedrock: Nova Lite gera o texto do assistente e Titan Text Embeddings gera os vetores do catálogo/FAQ e das consultas. O enriquecimento do catálogo também usa Nova Lite. Ferramentas de apoio usadas no desenvolvimento não alteram o fluxo de dados da aplicação e não substituem a validação humana da infraestrutura e dos testes.
+
+### GEO para agentes de IA (llms.txt, robots, sitemap)
+
+Além do JSON-LD Store/Product embutido na página inicial, o frontend publica `llms.txt` (resumo da loja e do catálogo para agentes de IA), `robots.txt` liberando crawlers de IA relevantes (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, CCBot) no catálogo público e `sitemap.xml`. O relatório completo está em `docs/relatorio-workshop-geo.md`. Ao alterar produtos/preços, atualize `products.json`, regenere o JSON-LD e revise o `llms.txt` juntos.
