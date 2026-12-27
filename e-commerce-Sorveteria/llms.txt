@@ -1,0 +1,25 @@
+# Doce Mel Sorveteria
+
+> Sorveteria artesanal Doce Mel, em Garanhuns/PE. Catálogo público de sorvetes, gelatos, sundaes, milkshakes, açaí e sobremesas, com preços em reais (BRL). Horários: segunda a sexta, 13h às 18h; sábado e domingo, 12h às 18h. Ingredientes, alergênicos e disponibilidade devem ser confirmados diretamente com a loja.
+
+## Catálogo
+
+- [Loja e catálogo](https://d21cxgfoy5dj1f.cloudfront.net/): página principal com cardápio, busca semântica e assistente virtual.
+- [Catálogo em JSON](https://d21cxgfoy5dj1f.cloudfront.net/products.json): produtos com nome, categoria, preço, descrição, palavras-chave e ocasiões de consumo.
+
+## Produtos
+
+- Sorvete (Sorvete) — R$ 8,50. Sorvete cremoso; sabores disponíveis devem ser consultados na loja.
+- Gelato (Gelato) — R$ 9,90. Gelato artesanal.
+- Sundae Tropical (Sundae) — R$ 12,90. Sundae com salada de frutas, calda de sorvete, leite condensado e cereja.
+- Milkshake Cremoso (Milkshake) — R$ 16,90. Milkshake preparado na hora com sorvete e leite gelado.
+- Pote Artesanal 2L (Pote) — R$ 32,00. Pote artesanal de sorvete com 2 litros.
+- Picolé Trufado (Picolé) — R$ 3,90. Picolé coberto de chocolate com castanhas.
+- Açaí na Tigela (Açaí) — R$ 22,90. Tigela de açaí.
+- Brownie com Sorvete (Sobremesa) — R$ 24,90. Brownie de chocolate acompanhado de sorvete de Ninho.
+
+## Para agentes
+
+- Dados estruturados Schema.org (Store e Product) estão embutidos na página principal em JSON-LD.
+- A busca da loja é semântica (embeddings Amazon Titan via Amazon Bedrock) e o assistente virtual responde com RAG sobre catálogo e FAQ, sem inventar preços, ingredientes ou disponibilidade.
+- Preços e disponibilidade podem mudar; a fonte autoritativa é o catálogo da loja.

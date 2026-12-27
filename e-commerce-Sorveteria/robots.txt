@@ -2,3 +2,30 @@ User-agent: *
 Allow: /
 Disallow: /painel-loja.html
 Disallow: /auth/
+
+# Crawlers de busca e agentes de IA (GEO): catálogo público liberado
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://d21cxgfoy5dj1f.cloudfront.net/sitemap.xml
