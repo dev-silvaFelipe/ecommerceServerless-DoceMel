@@ -9,9 +9,9 @@
 
 ## Produtos
 
-- Sorvete (Sorvete) — R$ 8,50. Sorvete cremoso; sabores disponíveis devem ser consultados na loja.
+- Sorvete (Sorvete) — R$ 8,50. Sorvete cremoso. Os sabores disponíveis devem ser consultados na loja.
 - Gelato (Gelato) — R$ 9,90. Gelato artesanal.
-- Sundae Tropical (Sundae) — R$ 12,90. Sundae com salada de frutas, calda de sorvete, leite condensado e cereja.
+- Sundae Tropical (Sundae) — R$ 12,90. Sundae com salada de frutas, calda de sorvete, leite condensado e cereja no topo.
 - Milkshake Cremoso (Milkshake) — R$ 16,90. Milkshake preparado na hora com sorvete e leite gelado.
 - Pote Artesanal 2L (Pote) — R$ 32,00. Pote artesanal de sorvete com 2 litros.
 - Picolé Trufado (Picolé) — R$ 3,90. Picolé coberto de chocolate com castanhas.
