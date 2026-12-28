@@ -1,4 +1,8 @@
 const productsGrid     = document.getElementById('products-grid');
+// Catálogo estático do HTML (leitura sem JS / agentes de IA). Ele só sai da
+// tela quando os produtos dinâmicos carregam com sucesso; em erro, timeout
+// ou resposta vazia, permanece visível como fallback com os preços.
+const staticCatalog    = productsGrid ? productsGrid.querySelector('.catalogo-estatico') : null;
 const searchInput      = document.getElementById('search-input');
 const cartBtn          = document.getElementById('cart-btn');
 const cartBadge        = document.getElementById('cart-badge');
@@ -29,6 +33,7 @@ const ORDER_STATUS_META = Object.freeze({
 });
 
 let allProducts = [];
+let dynamicCatalogLoaded = false;
 let cart = [];
 let orders = [];
 let lastConfirmedOrder = null;
@@ -186,8 +191,11 @@ async function authenticatedFetch(path, options = {}) {
  * Carrega o catálogo público de produtos a partir do backend via CloudFront.
  */
 async function loadProducts() {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+
   try {
-    const response = await fetch('/api/products');
+    const response = await fetch('/api/products', { signal: controller.signal });
 
     if (!response.ok) {
       throw new Error(`Erro HTTP: ${response.status}`);
@@ -203,6 +211,8 @@ async function loadProducts() {
   } catch (error) {
     console.error('Erro ao carregar produtos:', error);
     throw error;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -529,18 +539,38 @@ function renderOrdersList() {
 async function initApp() {
   if (!productsGrid) return;
 
-  showSkeletons(6);
+  // Com catálogo estático no HTML, nada de skeleton: ele apagaria os preços
+  // antes de a API responder (extratores que executam JS capturariam a grade
+  // vazia). O estático fica visível até a troca pelos cards dinâmicos.
+  if (!staticCatalog) {
+    showSkeletons(6);
+  }
 
   try {
     allProducts = await loadProducts();
-    renderProducts(allProducts);
+
+    if (allProducts.length === 0 && staticCatalog) {
+      // Resposta vazia não apaga o cardápio estático com preços.
+      console.warn('API retornou catálogo vazio; mantendo o catálogo estático.');
+    } else {
+      dynamicCatalogLoaded = true;
+      renderProducts(allProducts);
+    }
   } catch (error) {
     console.error('Falha ao carregar produtos:', error);
-    showEmptyState(
-      '<i class="fa-solid fa-face-frown" aria-hidden="true"></i>',
-      'Ops! Algo deu errado',
-      'Não foi possível carregar os produtos. Tente recarregar a página.'
-    );
+
+    if (staticCatalog) {
+      // Fallback: o catálogo estático (com preços) continua na tela.
+      if (!productsGrid.contains(staticCatalog)) {
+        productsGrid.appendChild(staticCatalog);
+      }
+    } else {
+      showEmptyState(
+        '<i class="fa-solid fa-face-frown" aria-hidden="true"></i>',
+        'Ops! Algo deu errado',
+        'Não foi possível carregar os produtos. Tente recarregar a página.'
+      );
+    }
   }
 
   await loadCartFromApi();
@@ -651,6 +681,9 @@ function showEmptyState(icon, title, message) {
 }
 
 function filterProducts(query) {
+  // Sem catálogo dinâmico, a busca não apaga o fallback estático.
+  if (!dynamicCatalogLoaded) return;
+
   const normalizedQuery = normalizeText(query);
 
   const filtered = allProducts.filter((product) => {
@@ -666,6 +699,8 @@ let semanticSearchTimer;
 let semanticSearchRequest = 0;
 
 async function filterProductsSemantically(query) {
+  if (!dynamicCatalogLoaded) return;
+
   const normalizedQuery = normalizeText(query);
   if (!normalizedQuery) {
     renderProducts(allProducts);
