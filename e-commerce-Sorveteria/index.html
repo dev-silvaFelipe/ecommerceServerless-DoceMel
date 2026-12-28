@@ -379,7 +379,8 @@
         Nosso <span>Cardápio</span>
       </h2>
       <!-- Catalogo estatico para leitura sem JavaScript (buscadores e agentes de IA).
-           O script da loja substitui este bloco pelos cards interativos ao carregar /api/products.
+           O script da loja so substitui este bloco pelos cards interativos depois que
+           /api/products responde com sucesso; em erro/timeout ele permanece como fallback.
            Manter sincronizado com products.json, JSON-LD e llms.txt. -->
       <div id="products-grid">
         <!-- catalogo-estatico:inicio (gerado por scripts/generate-static-catalog.js; nao editar a mao) -->
@@ -512,6 +513,7 @@
         <h2 class="footer__heading">Explore</h2>
         <a href="index.html" class="footer__link">Vitrine</a>
         <a href="como-fiz.html" class="footer__link">Como Fiz</a>
+        <a href="llms.txt" class="footer__link" type="text/plain">Cardápio para agentes de IA (llms.txt)</a>
       </div>
       <div class="footer__column">
         <h2 class="footer__heading">Fale com a gente</h2>
