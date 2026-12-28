@@ -369,4 +369,19 @@ Este projeto usa Amazon Bedrock: Nova Lite gera o texto do assistente e Titan Te
 
 ### GEO para agentes de IA (llms.txt, robots, sitemap)
 
-Além do JSON-LD Store/Product embutido na página inicial, o frontend publica `llms.txt` (resumo da loja e do catálogo para agentes de IA), `robots.txt` liberando crawlers de IA relevantes (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, CCBot) no catálogo público e `sitemap.xml`. O relatório completo está em `docs/relatorio-workshop-geo.md`. Ao alterar produtos/preços, atualize `products.json`, regenere o JSON-LD e revise o `llms.txt` juntos.
+Além do JSON-LD Store/Product embutido na página inicial, o frontend publica `llms.txt` (resumo da loja e do catálogo para agentes de IA), `robots.txt` liberando crawlers de IA relevantes (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, CCBot) no catálogo público e `sitemap.xml`. O relatório completo está em `docs/relatorio-workshop-geo.md`.
+
+O cardápio também existe em HTML estático dentro de `#products-grid` (entre os marcadores `catalogo-estatico:inicio/fim`), para buscadores e agentes de IA lerem produtos e preços sem executar JavaScript; ao carregar, o script da loja substitui esse bloco pelos cards interativos vindos de `/api/products` (DynamoDB). Não edite esse bloco, o JSON-LD Product/ItemList nem o `llms.txt` à mão: eles são gerados de uma única fonte por `scripts/generate-static-catalog.js`.
+
+Ao alterar produtos/preços, atualize a fonte (`e-commerce-Sorveteria/products.json` ou o DynamoDB) e regenere antes do deploy:
+
+```bash
+# a partir do products.json (padrão)
+npm run generate:catalog
+
+# ou direto da API pública (DynamoDB), sem credenciais
+npm run generate:catalog -- --api https://<cloudfront>/api/products
+# equivalente: PRODUCTS_API_URL=https://<cloudfront>/api/products npm run generate:catalog
+```
+
+O script é idempotente (rodar sem mudar o catálogo não altera arquivos) e tem testes em `npm run test:scripts`. Fluxo de deploy: rodar o gerador, commitar o resultado, fazer o deploy do frontend (CDK) e invalidar o cache do CloudFront (`index.html` e `llms.txt`).
