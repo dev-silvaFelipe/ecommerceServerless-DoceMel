@@ -7,7 +7,7 @@
     "build:frontend": "esbuild frontend-src/amplify-auth-entry.js --bundle --format=iife --global-name=DoceMelAmplifyBundle --minify --platform=browser --target=es2020 --outfile=e-commerce-Sorveteria/js/auth-bundle.js",
     "sync:auth-config": "node scripts/sync-auth-config.js",
     "generate:catalog": "node scripts/generate-static-catalog.js",
-    "test:scripts": "node --test scripts/generate-static-catalog.test.js",
+    "test:scripts": "node --test scripts/generate-static-catalog.test.js scripts/static-catalog-fallback.test.js",
     "test:backend": "npm --prefix backend test",
     "test:infra": "npm --prefix infra test",
     "build:infra": "npm --prefix infra run build"
