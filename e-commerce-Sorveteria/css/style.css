@@ -5,7 +5,7 @@
    ============================================================ */
 
 /* --- Fonte geométrica moderna via Google Fonts --- */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;500;600;700;800&display=swap');
 
 /* ============================================================
    1. DESIGN TOKENS
@@ -2123,3 +2123,42 @@ body.dm-auth-open {
     border-radius: 18px;
   }
 }
+
+/* ============================================================
+   POLIMENTO — identidade da logo (script cursiva, vermelho/branco/dourado)
+   Pacifico aproxima a fonte script da logo; corpo segue Poppins legível.
+   ============================================================ */
+:root { --font-script: 'Pacifico', cursive; }
+.hero__titulo, .produtos__titulo-secao, .pedidos__titulo,
+.cart-drawer__titulo, .assistant-chat__header strong {
+  font-family: var(--font-script);
+  font-weight: 400;
+  letter-spacing: .01em;
+}
+.hero__titulo { font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1.15; color: var(--red-600); }
+.produtos__titulo-secao { font-size: clamp(2rem, 4vw, 2.8rem); color: var(--red-600); }
+.hero { background: linear-gradient(160deg, #fff 0%, var(--red-50) 55%, var(--gold-100) 100%); }
+.hero__subtitulo { max-width: 34rem; }
+.produtos__grid { gap: 1.75rem; }
+.produto-card, .card-produto { border-radius: var(--r-xl); box-shadow: var(--shadow-md); transition: transform var(--ease-out), box-shadow var(--ease-out); }
+.produto-card:hover, .card-produto:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+/* Chat do agente: cards, status e confirmação */
+.assistant-chat { border-radius: 22px; box-shadow: 0 24px 60px rgba(160,16,16,.28); display: flex; flex-direction: column; }
+.assistant-chat[hidden] { display: none; }
+.assistant-chat__messages { flex: 1; height: auto; }
+.assistant-chat__header { background: linear-gradient(120deg, var(--red-600), var(--red-500)); }
+.assistant-chat__header strong { font-size: 1.25rem; }
+.assistant-chat__status { font-size: 12px; color: var(--gray-500); margin: 0 0 10px; font-style: italic; }
+.assistant-chat__cards { display: grid; gap: 10px; margin: 0 0 12px; }
+.assistant-card { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--red-100); border-radius: 16px; padding: 10px; box-shadow: var(--shadow-sm); }
+.assistant-card img { width: 56px; height: 56px; object-fit: cover; border-radius: 12px; }
+.assistant-card div { display: grid; gap: 2px; flex: 1; }
+.assistant-card span { color: var(--red-600); font-weight: 700; }
+.assistant-card button, .assistant-chat__action { background: var(--red-500); color: #fff; border-radius: var(--r-pill); padding: 7px 14px; font-weight: 600; width: fit-content; }
+.assistant-card button:hover, .assistant-chat__action:hover { background: var(--red-600); }
+.assistant-chat__action { margin: 0 0 12px; }
+.assistant-chat__confirm { display: flex; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; }
+.assistant-chat__confirm button { background: var(--gold-400); color: var(--gray-900); border-radius: var(--r-pill); padding: 9px 16px; font-weight: 700; }
+.assistant-chat__confirm .assistant-chat__confirm-cancel { background: #fff; border: 1px solid var(--gray-300); }
+@media (max-width: 640px) { .assistant-chat { right: 12px; bottom: 84px; } }
