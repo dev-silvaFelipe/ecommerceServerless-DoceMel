@@ -105,6 +105,27 @@ export class InfraStack extends cdk.Stack {
       ],
     }));
 
+    const agentProxyFunction = lambdaFactory.createNodeFunction({
+      id: 'AgentProxyFunction',
+      backendEntry: 'agent-proxy/index.js',
+      timeout: cdk.Duration.seconds(60),
+      environment: {
+        AGENT_RUNTIME_ARN: process.env.AGENT_RUNTIME_ARN ?? '',
+      },
+    });
+    if (process.env.AGENT_RUNTIME_ARN) {
+      agentProxyFunction.addToRolePolicy(new iam.PolicyStatement({
+        actions: ['bedrock-agentcore:InvokeAgentRuntime'],
+        resources: [process.env.AGENT_RUNTIME_ARN],
+      }));
+    }
+    this.apiGateway.addPublicRoute({
+      path: '/api/agent',
+      methods: [apigateway.HttpMethod.POST],
+      integrationId: 'AgentIntegration',
+      handler: agentProxyFunction,
+    });
+
     this.apiGateway.addPublicRoute({
       path: '/api/assistant',
       methods: [apigateway.HttpMethod.POST],
