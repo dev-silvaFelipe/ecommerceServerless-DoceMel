@@ -1237,4 +1237,5 @@ if (window.DoceMelAuth && typeof window.DoceMelAuth.onAuthStateChange === 'funct
   });
 }
 
+window.addEventListener('docemel:cart-changed', () => { loadCartFromApi(); loadOrders(); });
 document.addEventListener('DOMContentLoaded', initApp);
